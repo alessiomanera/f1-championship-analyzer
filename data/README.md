@@ -21,7 +21,15 @@ The data is © Jolpica-F1 contributors, licensed under [Creative Commons Attribu
 
 ## Files
 
-The 14 files below are copied byte for byte from the dump; `.gitattributes` stops git from changing their line endings, so the checksums stay valid.
+The folder has three parts:
+
+| Folder | Content | Edited by hand? |
+| --- | --- | --- |
+| `raw/` | the 14 Jolpica tables below, exactly as downloaded | never |
+| `manual/` | values Jolpica does not provide, written by the team | yes |
+| `cleaned/` | smaller tables built by `scripts/clean_data.py` (see [Cleaned files](#cleaned-files)) | never: rebuild them |
+
+The 14 files in `raw/` are copied byte for byte from the dump; `.gitattributes` stops git from changing their line endings, so the checksums stay valid.
 
 | File | Rows | SHA-256 |
 | --- | --- | --- |
@@ -77,6 +85,47 @@ Read `A ──< B` as "one A has many B". To get one race result:
 
 `sessionentry.status` codes: `0` finished, `1` finished laps behind the leader, `10` accident or collision, `11` mechanical or other retirement, `20` disqualified, `30` did not start, `40` did not qualify, `41` did not pre-qualify. The `detail` column holds the text reason (for example `Engine`).
 
+## Cleaned files
+
+`data/cleaned/` holds smaller tables with readable column names (`season_year` instead of `year`), built from the files in `data/raw/` by `scripts/clean_data.py`. Never edit them by hand: change the script and rebuild them from the repository root with:
+
+```bash
+uv run python scripts/clean_data.py
+```
+
+Every cleaned file is UTF-8 without a byte order mark and uses `
+` line endings, so a loader opens it with `open(path, encoding="utf-8", newline="")`. Values are copied as Jolpica wrote them (`3`, not `3.0`); an empty field means Jolpica has no value (for example `session_entry_time` for a driver who finished laps behind).
+
+**Naming.** File names are lowercase `snake_case`, named after the Jolpica table they come from (`session_entry.csv` from `sessionentry`). Every column is `<table>_<field>`, for example `driver_forename`, `team_name`, `session_entry_points`; ids are `<table>_id` and keep the same name in every file, so `driver_id` always joins with `driver.csv`. Files starting with `merged_` join several tables into one wide file.
+
+| File | Built from | Rows kept |
+| --- | --- | --- |
+| `season.csv` | `season` | all |
+| `circuit.csv` | `circuit` | all |
+| `driver.csv` | `driver` | all; empty birth dates and nationalities filled from the hand-made files below |
+| `team.csv` | `team` | all |
+| `round.csv` | `round` | rounds not cancelled |
+| `session.csv` | `session` | race (`R`) and sprint (`SR`) sessions not cancelled |
+| `session_entry.csv` | `sessionentry` | results of the kept sessions |
+| `driver_championship.csv` | `driverchampionship` + session, round, circuit | standings after a kept session, with a position |
+| `team_championship.csv` | `teamchampionship` | standings with a position |
+| `team_members.csv` | `teamdriver` + `driver` | one row per team listing every driver it entered, as `Forename_Surname_DriverId` |
+| `merged_session_info.csv` | session entries + session, round | as `session_entry.csv` |
+| `merged_driver_championship_info.csv` | driver standings + driver + that driver's own result in the session | as `driver_championship.csv`; result columns are empty when the driver did not take part in that session |
+| `merged_team_championship_info.csv` | team standings + team, members, session, round, circuit | team standings after a kept session |
+| `merged_driver_info.csv` | `teamdriver` + driver, team, season | every driver's seat in every season |
+
+A driver's own result is found through `sessionentry.round_entry_id` → `roundentry` → `teamdriver` → `driver`. When a driver has two results in one session (shared drives in the 1950s), the first one in Jolpica's order, the better placed, is used.
+
+### Hand-made files
+
+The two files in `data/manual/` hold values Jolpica does not provide. They are inputs to the script, written by the team; loaders may read them too (for example `country_codes.csv` to turn a country code into a nationality):
+
+| File | Content | Source |
+| --- | --- | --- |
+| `manual/country_codes.csv` | 259 country codes with their nationality, used to fill a driver's missing nationality | added by the team in PR #23 |
+| `manual/driver_birthdates.csv` | birth dates of the 18 drivers Jolpica lists without one | added by the team in PR #23 |
+
 ## Updating the data
 
-Download the newer dump from the download page, check its SHA-256 against the published `file_hash`, replace the same 14 files, and update the provenance and checksum tables above in the same pull request.
+Download the newer dump from the download page, check its SHA-256 against the published `file_hash`, replace the same 14 files in `data/raw/`, and update the provenance and checksum tables above in the same pull request. Then rebuild `data/cleaned/` with `scripts/clean_data.py` and commit the result in the same pull request.

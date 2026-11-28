@@ -44,7 +44,8 @@ Run the checks with `uv run pytest`, `uv run ruff check .` and `uv run ruff form
 ```text
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
 tests/                          pytest tests
-data/                           CSV data (added with the data issues)
+data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
+scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```
