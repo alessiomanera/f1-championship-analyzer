@@ -115,7 +115,7 @@ Every cleaned file is UTF-8 without a byte order mark and uses `
 | `merged_team_championship_info.csv` | team standings + team, members, session, round, circuit | team standings after a kept session |
 | `merged_driver_info.csv` | `teamdriver` + driver, team, season | every driver's seat in every season |
 
-A driver's own result is found through `sessionentry.round_entry_id` → `roundentry` → `teamdriver` → `driver`. When a driver has two results in one session (shared drives in the 1950s), the first one in Jolpica's order, the better placed, is used.
+A driver's own result is found through `sessionentry.round_entry_id` → `roundentry` → `teamdriver` → `driver`. When a driver has two results in one session (shared drives in the 1950s), the first one in Jolpica's order, the better placed, is used. So **compute points totals from `session_entry.csv`**, which keeps every result: the merged file would miss the second result's points (Fangio scored 27 points in 1950, but his first results alone add up to 26).
 
 ### Hand-made files
 
