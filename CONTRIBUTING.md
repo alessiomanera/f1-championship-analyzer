@@ -23,6 +23,14 @@ uv run f1cli --help     # check that it works
 
 ## Checks before every pull request
 
+Run all four checks at once (works on Windows, macOS and Linux):
+
+```bash
+uv run python scripts/check.py
+```
+
+Or run them individually:
+
 ```bash
 uv run ruff check .                             # lint, imports and naming
 uv run ruff format --check .                    # formatting (run without --check to fix it)

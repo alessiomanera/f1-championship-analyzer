@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).
 - Root `main.py` entry point calling `f1_championship_analyzer.cli.main()` so `python main.py -h` runs the CLI (#18).
 - `pycodestyle` dev dependency and CI check across `main.py`, `src/` and `tests/` (#18).
 
