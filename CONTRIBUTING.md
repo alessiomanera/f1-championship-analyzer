@@ -94,7 +94,7 @@ When `testing` holds a stable set of finished work (usually one or more course r
 
 1. In that pull request, rename the `CHANGELOG.md` section `Unreleased` to the new version and date, and set the same version in `pyproject.toml`.
 2. After approval and green CI, merge it with **Create a merge commit** (the only merge method `main` accepts). GitHub does not delete `testing` afterwards: the branch rules forbid deleting `main` and `testing`.
-3. Tag the merge commit on `main` (`git tag v0.1.0 && git push origin v0.1.0`).
+3. Tag the merge commit on `main` using an annotated tag (`git tag -a v0.2.0 -m "Release v0.2.0" && git push origin v0.2.0`).
 
 Each release gets the next minor version: `v0.1.0`, `v0.2.0`, and so on, up to `v1.0.0` for the final submission.
 
