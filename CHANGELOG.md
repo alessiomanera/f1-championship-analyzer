@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).
 - Root `main.py` entry point calling `f1_championship_analyzer.cli.main()` so `python main.py -h` runs the CLI (#18).
 - `pycodestyle` dev dependency and CI check across `main.py`, `src/` and `tests/` (#18).
 
@@ -15,6 +16,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Package and Google Doc rules (`AGENTS.md`, `CONTRIBUTING.md`): allow members to add third-party packages via `uv add --dev` (scripts/tests) or `uv add` (runtime) while keeping core `csv`/`argparse` stdlib-first, document `uv sync --locked`, and update the Google Doc tab list (`STEPS TO FOLLOW`).
 - Merge rules enforced by GitHub (#16): `testing` accepts only squash merges and `main` only merge commits; merged branches are deleted from GitHub automatically. `CONTRIBUTING.md` explains the local clean-up after a squash merge and the optional auto-merge.
 - `AGENTS.md` (#16): new "Coding assistants" rules (assistants explain, members type every command and write their own code); the project status section is replaced by a "Where things live" list pointing to `CONTRIBUTING.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md` and the project board.
+
+### Fixed
+
+- `data/cleaned/` is rebuilt from the raw Jolpica tables by `scripts/clean_data.py` instead of being edited by hand; the raw tables moved to `data/raw/` and the hand-made `country_codes.csv` and the missing birth dates (`driver_birthdates.csv`) live in `data/manual/` (#26).
+- Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
+- Cleaned CSV files are UTF-8 without a byte order mark, so `encoding="utf-8"` reads the first column name correctly, and numbers keep Jolpica's format (`3`, not `3.0`) (#26).
+- `merged_driver_championship_info.csv` joins each standing with that driver's own result; before, every driver in a session got the first result of that session (#26).
+- `session_entry_time` keeps Jolpica's real times only: estimated times for lapped and retired drivers and the rounding to tenths are gone (#26).
 
 ## [0.1.0] - 2026-11-20
 

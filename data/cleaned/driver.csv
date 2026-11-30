@@ -1,4 +1,4 @@
-﻿drivers_forename,drivers_surname,drivers_date_of_birth,drivers_nationality,drivers_country_code,driver_id
+driver_forename,driver_surname,driver_date_of_birth,driver_nationality,driver_country_code,driver_id
 Nino,Farina,1906-10-30,Italian,ITA,1
 Luigi,Fagioli,1898-06-09,Italian,ITA,2
 Reg,Parnell,1911-07-02,British,GBR,3

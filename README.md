@@ -38,7 +38,7 @@ uv run f1cli --help
 uv run python main.py --help
 ```
 
-Run the checks with `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run python -m pycodestyle main.py src tests`.
+Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run python -m pycodestyle main.py src tests`).
 
 ## Project layout
 
@@ -46,7 +46,9 @@ Run the checks with `uv run pytest`, `uv run ruff check .`, `uv run ruff format 
 main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
 tests/                          pytest tests
-data/                           CSV data (added with the data issues)
+data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
+scripts/check.py                runs lint, format, pycodestyle and pytest
+scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```
@@ -75,7 +77,7 @@ The tool will read relational CSV files stored in `data/`, so it runs fully offl
 | Database schema | <https://dbdocs.io/jolpica/jolpica-f1> |
 | Terms of use and licence | <https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md> |
 
-The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and free for non-commercial use. The files used, their checksums, the download date, how the tables connect and how values are written are documented in [data/README.md](data/README.md).
+The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and free for non-commercial use. The source, download date, licence and checksums are documented in [data/README.md](data/README.md).
 
 ## Contributing
 

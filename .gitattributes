@@ -3,7 +3,7 @@
 
 # Data files stay byte for byte as downloaded, so their SHA-256 checksums
 # in data/README.md stay valid.
-data/*.csv -text
+data/raw/*.csv -text
 
 # Windows scripts keep CRLF.
 *.bat text eol=crlf
