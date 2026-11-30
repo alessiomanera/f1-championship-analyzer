@@ -25,6 +25,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Cleaned CSV files are UTF-8 without a byte order mark, so `encoding="utf-8"` reads the first column name correctly, and numbers keep Jolpica's format (`3`, not `3.0`) (#26).
 - `merged_driver_championship_info.csv` joins each standing with that driver's own result; before, every driver in a session got the first result of that session (#26).
 - `session_entry_time` keeps Jolpica's real times only: estimated times for lapped and retired drivers and the rounding to tenths are gone (#26).
+- Moved `require-testing-base` to `.github/workflows/main-pr-guard.yml` so pull requests into `testing` no longer show it as skipped (#29).
 
 ## [0.1.0] - 2026-11-20
 
