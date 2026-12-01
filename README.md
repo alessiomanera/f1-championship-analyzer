@@ -14,17 +14,17 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Foundation in place: repository, team workflow, project board, the package skeleton and the Jolpica-F1 dataset in `data/`. Next: the first release (`v0.1.0`) and the first features (CSV loading and the command line). Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`) are in place. Next: CSV loading, domain models, and CLI subcommands toward `v0.2.0`. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 
 | # | Requirement | Status |
 | --- | --- | --- |
 | 1 | git and GitHub: issues, Kanban board, branches, pull requests | In progress |
-| 2 | Standard Python package structure | Skeleton done |
+| 2 | Standard Python package structure | Done |
 | 3 | `csv` data loading and `argparse` CLI | Not started |
 | 4 | Object-oriented design | Not started |
-| 5 | Tests | Not started |
+| 5 | Tests | In progress |
 
 ## Getting started
 
@@ -48,7 +48,7 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
-scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/
+scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```

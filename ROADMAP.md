@@ -12,7 +12,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Labels and GitHub milestones for the five course requirements
 - [x] Merge methods enforced per branch (squash into `testing`, merge commit into `main`) and merged branches deleted automatically
 - [ ] Agree code layers and who does what (team meeting)
-- [ ] First release `v0.1.0` from `testing` into `main`, tagged
+- [x] First release `v0.1.0` from `testing` into `main`, tagged
 - [ ] Every member merges at least one reviewed pull request
 - [ ] Every member reviews at least one teammate's pull request
 
@@ -20,8 +20,8 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 
 - [x] Compare candidate sources and choose one: Jolpica-F1 CSV dump (<https://github.com/jolpica/jolpica-f1>)
 - [x] Choose the tables and seasons to keep: 14 tables, all seasons; laps and pit stops left out for now
-- [x] Download the dump from <https://api.jolpi.ca/data/dumps/download/> into `data/`
-- [x] Write `data/README.md`: source URL, download date, licence, checksums, table relationships
+- [x] Download the dump from <https://api.jolpi.ca/data/dumps/download/> into `data/raw/`
+- [x] Write `data/README.md`: source URL, download date, licence, checksums, manual inputs and cleaning rules
 
 ## Requirement 2: package structure
 

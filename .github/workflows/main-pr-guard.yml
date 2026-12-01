@@ -1,0 +1,21 @@
+# Blocks pull requests into main unless they come from testing.
+name: Main PR Guard
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  require-testing-base:
+    name: require-testing-base
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require PRs into main to come from testing
+        run: |
+          if [ "${{ github.head_ref }}" != "testing" ]; then
+            echo "Error: PRs into main must come from testing (got ${{ github.head_ref }})."
+            exit 1
+          fi
