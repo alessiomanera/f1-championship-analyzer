@@ -23,8 +23,8 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Download the dump from <https://api.jolpi.ca/data/dumps/download/> into `data/raw/`
 - [x] Write `data/README.md`: source URL, download date, licence, checksums, manual inputs and cleaning rules
 - [x] Rebuild `data/cleaned/` from `data/raw/` and `data/manual/` with `scripts/clean_data.py` (#26)
-- [x] Record the sources of the hand-made files in `data/manual/`
-- [ ] Add `driver_id` and `team_id` to every race and sprint result (`session_entry.csv`, `merged_session_info.csv`)
+- [x] Record the sources of the hand-made files in `data/manual/` (#31)
+- [x] Add `driver_id` and `team_id` to every race and sprint result (`session_entry.csv`, `merged_session_info.csv`)
 
 ## Requirement 2: package structure
 

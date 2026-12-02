@@ -14,7 +14,7 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`) are in place. Next, toward `v0.2.0`: driver and team ids on every race and sprint result, so the cleaned data is complete. Then, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`), with the driver and team of every race and sprint result, are in place for release `v0.2.0`. Next, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 

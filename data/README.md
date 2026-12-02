@@ -73,7 +73,7 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
    - Missing `driver_nationality` values are filled from `data/manual/country_codes.csv` by `driver_country_code`.
 3. **Session results (`session_entry.csv`, `merged_session_info.csv`):**
    - Keeps only entries belonging to kept (`R` / `SR`) sessions.
-   - Resolves each result's `driver_id` across `round_entry_id -> formula_one_roundentry -> formula_one_teamdriver -> driver_id`, but only to build `merged_driver_championship_info.csv`: `session_entry.csv` and `merged_session_info.csv` do not contain `driver_id` or `team_id` yet.
+   - Adds each result's `driver_id` and `team_id`, resolved across `round_entry_id -> formula_one_roundentry -> formula_one_teamdriver`, whose row holds both ids. Every result has both, and each points to a row of `driver.csv` and `team.csv`.
    - Finish status: `session_entry_detail` holds `Finished`, a lap deficit (`+1 Lap`) or the reason for stopping (`Engine`, `Accident`, `Disqualified`, `Withdrew`, ...), and `session_entry_is_classified` says whether the result was classified. The two differ: a driver who retired near the end can be classified (`Engine` with `t`), and unclassified results include disqualifications and withdrawals, so code that counts DNFs must state which rule it uses.
    - Preserves real Jolpica `session_entry_time` values only (estimated DNF times and rounding are not added).
 4. **Driver standings (`driver_championship.csv`, `merged_driver_championship_info.csv`):**
@@ -98,11 +98,11 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 | `data/cleaned/team.csv` | All constructors (name, nationality, country code) | Keyed by `team_id` |
 | `data/cleaned/round.csv` | Non-cancelled race weekends | Links to `circuit_id` |
 | `data/cleaned/session.csv` | Non-cancelled Race (`R`) and Sprint (`SR`) sessions | Links to `round_id` |
-| `data/cleaned/session_entry.csv` | Driver entries for kept sessions | Includes `driver_id` resolved via `round_entry_id` |
+| `data/cleaned/session_entry.csv` | Driver entries for kept sessions | Includes `driver_id` and `team_id` resolved via `round_entry_id` |
 | `data/cleaned/driver_championship.csv` | Driver championship snapshots after kept sessions | Joined with session, round, and circuit info |
 | `data/cleaned/team_championship.csv` | Constructor championship snapshots with non-empty `position` | Links to `session_id` and `team_id` |
 | `data/cleaned/team_members.csv` | All-time driver list per team (`Forename_Surname_DriverId`) | Keyed by `team_id` |
-| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows |
+| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows, with `driver_id` and `team_id` |
 | `data/cleaned/merged_driver_championship_info.csv` | Driver standings paired with the driver's session result | One result per driver per session (see shared-drive note) |
 | `data/cleaned/merged_team_championship_info.csv` | Constructor standings paired with team roster, round, and circuit | Filtered to kept sessions |
 | `data/cleaned/merged_driver_info.csv` | Every driver-team-season pairing | Built from `formula_one_teamdriver.csv` |

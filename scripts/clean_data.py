@@ -227,15 +227,15 @@ def load_sessions() -> list[Row]:
     return rename(kept, SESSION_COLUMNS)
 
 
-def driver_of_entry() -> dict[str, str]:
-    """Map each round entry id to the id of the driver who drove it.
+def team_driver_of_entry() -> dict[str, Row]:
+    """Map each round entry id to its team driver row.
 
     A session entry points to a round entry, which points to a team
-    driver, which points to the driver.
+    driver; that row holds both the ``driver_id`` and the ``team_id``.
     """
     team_drivers = index_by(read_raw("teamdriver"), "id")
     return {
-        entry["id"]: team_drivers[entry["team_driver_id"]]["driver_id"]
+        entry["id"]: team_drivers[entry["team_driver_id"]]
         for entry in read_raw("roundentry")
     }
 
@@ -296,17 +296,19 @@ def main() -> None:
     write_rows("round.csv", list(ROUND_COLUMNS.values()), rounds)
     write_rows("session.csv", list(SESSION_COLUMNS.values()), sessions)
 
-    # Results of the kept sessions, plus the driver of each result.
-    entry_driver = driver_of_entry()
+    # Results of the kept sessions, plus the driver and team of each.
+    entry_team_driver = team_driver_of_entry()
     entries = []
     for raw in read_raw("sessionentry"):
         if raw["session_id"] in session_by_id:
             entry = rename([raw], SESSION_ENTRY_COLUMNS)[0]
-            entry["driver_id"] = entry_driver[raw["round_entry_id"]]
+            team_driver = entry_team_driver[raw["round_entry_id"]]
+            entry["driver_id"] = team_driver["driver_id"]
+            entry["team_id"] = team_driver["team_id"]
             entries.append(entry)
     write_rows(
         "session_entry.csv",
-        list(SESSION_ENTRY_COLUMNS.values()),
+        [*SESSION_ENTRY_COLUMNS.values(), "driver_id", "team_id"],
         entries,
     )
     write_rows(
@@ -322,6 +324,8 @@ def main() -> None:
             "session_id",
             "session_entry_id",
             "circuit_id",
+            "driver_id",
+            "team_id",
         ],
         (
             with_session_details(
