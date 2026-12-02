@@ -22,6 +22,9 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Choose the tables and seasons to keep: 14 tables, all seasons; laps and pit stops left out for now
 - [x] Download the dump from <https://api.jolpi.ca/data/dumps/download/> into `data/raw/`
 - [x] Write `data/README.md`: source URL, download date, licence, checksums, manual inputs and cleaning rules
+- [x] Rebuild `data/cleaned/` from `data/raw/` and `data/manual/` with `scripts/clean_data.py` (#26)
+- [x] Record the sources of the hand-made files in `data/manual/`
+- [ ] Add `driver_id` and `team_id` to every race and sprint result (`session_entry.csv`, `merged_session_info.csv`)
 
 ## Requirement 2: package structure
 
@@ -37,7 +40,8 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 ## Requirement 4: object-oriented design
 
 - [ ] Domain classes: driver, constructor, circuit, race, result, standings
-- [ ] Scoring rules per era, checked against the FIA Sporting Regulations, and the tie-break rule
+- [ ] Standings summed from Jolpica's points per result (race and sprint), checked against the official standings in `driver_championship.csv` and `team_championship.csv`, with the countback tie-break
+- Scoring rules per era (`pointsystem`, `championshipsystem` in `data/raw/`, needed for seasons that counted only the best results) are left out for now: summed points already match the official driver standings for every season from 1991, and differ in 26 seasons between 1950 and 1990. Revisit if standings must match before 1991.
 
 ## Requirement 5: tests
 

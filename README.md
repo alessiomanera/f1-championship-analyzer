@@ -14,7 +14,7 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`) are in place. Next: CSV loading, domain models, and CLI subcommands toward `v0.2.0`. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`) are in place. Next, toward `v0.2.0`: driver and team ids on every race and sprint result, so the cleaned data is complete. Then, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 
@@ -67,7 +67,7 @@ All three ways to launch the CLI call the same `main()` function in `src/f1_cham
 
 ## Data
 
-The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950, with lap times and pit stops for recent seasons.
+The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950. We keep 14 of its tables (seasons, rounds, sessions, results, drivers, teams, circuits, standings and points systems); its lap times and pit stops are left out for now.
 
 | Resource | Link |
 | --- | --- |
