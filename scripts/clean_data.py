@@ -41,6 +41,12 @@ FIRST_SEASON = 2006
 # Race and sprint race sessions: the only ones that score points.
 SCORING_SESSION_TYPES = {"R", "SR"}
 
+# Qualifying sessions; as text "Q1" < "Q2" < "Q3", so the greatest
+# is the last session a driver took part in. Sprint qualifying (SQ1
+# to SQ3) is left out for now.
+QUALIFYING_SESSION_TYPES = {"Q1", "Q2", "Q3"}
+NO_QUALIFYING = {"qualifying_position": "", "qualifying_stage": ""}
+
 # Raw column -> cleaned column, one mapping per raw table.
 SEASON_COLUMNS = {
     "year": "season_year",
@@ -272,6 +278,49 @@ def team_driver_of_entry() -> dict[str, Row]:
     }
 
 
+def qualifying_results(
+    round_ids: set[str], entry_team_driver: dict[str, Row]
+) -> dict[tuple[str, str], Row]:
+    """Map each (round id, driver id) to the driver's qualifying.
+
+    ``qualifying_stage`` is the last session (Q1, Q2 or Q3) the driver
+    took part in, and ``qualifying_position`` the position in it.
+    Before 2023 Jolpica repeats the final qualifying position in every
+    session; from 2023 it stores the rank within each session. In both
+    cases the last session holds the final qualifying position.
+    """
+    sessions = {
+        row["id"]: row
+        for row in read_raw("session")
+        if row["round_id"] in round_ids
+        and row["type"] in QUALIFYING_SESSION_TYPES
+        and row["is_cancelled"] != "t"
+    }
+    qualifying: dict[tuple[str, str], Row] = {}
+    for entry in read_raw("sessionentry"):
+        session = sessions.get(entry["session_id"])
+        if session is None:
+            continue
+        driver_id = entry_team_driver[entry["round_entry_id"]]["driver_id"]
+        key = (session["round_id"], driver_id)
+        stage = session["type"]
+        last = qualifying.get(key, NO_QUALIFYING)["qualifying_stage"]
+        if stage > last:
+            qualifying[key] = {
+                "qualifying_position": entry["position"],
+                "qualifying_stage": stage,
+            }
+    return qualifying
+
+
+def with_qualifying(row: Row, qualifying: dict[tuple[str, str], Row]) -> Row:
+    """Return ``row`` with its driver's qualifying, on race rows only."""
+    if row["session_type"] != "R":
+        return {**row, **NO_QUALIFYING}
+    key = (row["round_id"], row["driver_id"])
+    return {**row, **qualifying.get(key, NO_QUALIFYING)}
+
+
 def team_members(
     team_drivers: list[Row], drivers: dict[str, Row]
 ) -> list[Row]:
@@ -347,6 +396,7 @@ def main() -> None:
         [*SESSION_ENTRY_COLUMNS.values(), "driver_id", "team_id"],
         entries,
     )
+    qualifying = qualifying_results(set(round_by_id), entry_team_driver)
     write_rows(
         "merged_session_info.csv",
         [
@@ -355,6 +405,8 @@ def main() -> None:
             "session_number",
             "session_entry_time",
             *SESSION_ENTRY_RESULTS,
+            "qualifying_position",
+            "qualifying_stage",
             *ROUND_INFO,
             "round_id",
             "session_id",
@@ -364,8 +416,11 @@ def main() -> None:
             "team_id",
         ],
         (
-            with_session_details(
-                entry, session_by_id, round_by_id, circuit_by_id
+            with_qualifying(
+                with_session_details(
+                    entry, session_by_id, round_by_id, circuit_by_id
+                ),
+                qualifying,
             )
             for entry in entries
         ),
