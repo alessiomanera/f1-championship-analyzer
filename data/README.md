@@ -72,7 +72,7 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
    - From 2006 to 2026 this keeps 21 seasons, 422 rounds, 452 race and sprint sessions, 9,419 results, 122 drivers, 33 teams and 39 circuits.
 1. **Rounds and sessions (`round.csv`, `session.csv`):**
    - Cancelled rounds (`is_cancelled == "t"`) are removed from `round.csv`.
-   - `session.csv` keeps only non-cancelled scoring sessions (`type` in `{"R", "SR"}`, Race and Sprint Race). Practice and qualifying sessions are excluded for now.
+   - `session.csv` keeps only non-cancelled scoring sessions (`type` in `{"R", "SR"}`, Race and Sprint Race). Practice sessions are excluded for now; qualifying sessions are read only for the two qualifying columns of rule 3.
 2. **Drivers (`driver.csv`):**
    - Missing `driver_date_of_birth` values are filled from `data/manual/driver_birthdates.csv` by `driver_id`.
    - Missing `driver_nationality` values are filled from `data/manual/country_codes.csv` by `driver_country_code`.
@@ -81,6 +81,8 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
    - Adds each result's `driver_id` and `team_id`, resolved across `round_entry_id -> formula_one_roundentry -> formula_one_teamdriver`, whose row holds both ids. Every result has both, and each points to a row of `driver.csv` and `team.csv`.
    - Finish status: `session_entry_detail` holds `Finished`, a lap deficit (`+1 Lap`) or the reason for stopping (`Engine`, `Accident`, `Disqualified`, `Withdrew`, ...), and `session_entry_is_classified` says whether the result was classified. The two differ: a driver who retired near the end can be classified (`Engine` with `t`), and unclassified results include disqualifications and withdrawals, so code that counts DNFs must state which rule it uses.
    - Preserves real Jolpica `session_entry_time` values only (estimated DNF times and rounding are not added).
+   - Qualifying (`merged_session_info.csv` only, built by `qualifying_results()`): on race rows (`R`), `qualifying_stage` is the last qualifying session the driver took part in (`Q1`, `Q2` or `Q3`; `Q1` means knocked out in Q1) and `qualifying_position` the driver's position in that session, which is the final qualifying position. The rule covers both ways Jolpica stores qualifying: before 2023 it repeats the final qualifying position in every session the driver took part in, and from 2023 it stores the rank within each session. Jolpica has no qualifying lap times, and the rank within each session from 2023 is left out for now.
+   - Empty qualifying cells: both columns are empty on sprint rows (`SR`; sprint qualifying is left out for now) and on the 28 race results whose driver has no qualifying entry, because the driver missed qualifying (Monaco 2021, Mick Schumacher) or was excluded from it (Abu Dhabi 2014, both Red Bull drivers). Four results have a stage but no position (Singapore 2025, Albon and Sainz; Australia 2026, Verstappen; Spain 2026, Stroll). Values are copied as Jolpica wrote them, so a few rounds from 2023 have two drivers with the same qualifying position.
 4. **Driver standings (`driver_championship.csv`, `merged_driver_championship_info.csv`):**
    - Keeps standings in kept sessions where both `position` and `highest_finish` are non-empty.
    - `merged_driver_championship_info.csv` joins each standing with that driver's own result in the same session via `(session_id, driver_id)`.
@@ -107,7 +109,7 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 | `data/cleaned/driver_championship.csv` | Driver championship snapshots after kept sessions | Joined with session, round, and circuit info |
 | `data/cleaned/team_championship.csv` | Constructor championship snapshots with non-empty `position` | Links to `session_id` and `team_id` |
 | `data/cleaned/team_members.csv` | Drivers per team since 2006 (`Forename_Surname_DriverId`) | Keyed by `team_id` |
-| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows, with `driver_id` and `team_id` |
+| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows, with `driver_id`, `team_id`, `qualifying_position` and `qualifying_stage` |
 | `data/cleaned/merged_driver_championship_info.csv` | Driver standings paired with the driver's session result | One result per driver per session (see shared-drive note) |
 | `data/cleaned/merged_team_championship_info.csv` | Constructor standings paired with team roster, round, and circuit | Filtered to kept sessions |
 | `data/cleaned/merged_driver_info.csv` | Every driver-team-season pairing since 2006 | Built from `formula_one_teamdriver.csv` |
