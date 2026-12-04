@@ -31,7 +31,7 @@ The Jolpica data is © Jolpica-F1 contributors, licensed under [Creative Commons
 | `formula_one_round.csv` | 1173 | `1a843144e851e61ef01f9164129f0ec48dd5802092ac74404107560e353c6154` |
 | `formula_one_roundentry.csv` | 27740 | `dd151049f97fdfb0e90c17f9414ff3f2c7c416dad2c0975e11dc7268c31b2f0f` |
 | `formula_one_season.csv` | 77 | `8105785c76e4e8bc87198b22ba7210de56a05dc633ce0f754ba6c2a67b594c12` |
-| `formula_one_session.csv` | 5130 | `82ec374f200d093e881553d58f61f2de216c05315b1eeee0b338392fe1e6015` |
+| `formula_one_session.csv` | 5130 | `82ec374f200d093e881553d58f61f2de7216c05315b1eeee0b338392fe1e6015` |
 | `formula_one_sessionentry.csv` | 52121 | `86ef541430d94420eb3b1315da6fe8f8d802c712b50783bed8b2293f6768bcf3` |
 | `formula_one_team.csv` | 214 | `1ba1e7a567d6f326d249a07d15b861ecc15a0b0ad465d9790b47959adc7c1b9a` |
 | `formula_one_teamchampionship.csv` | 14623 | `cb25f9136c20571566a8a672a5bf7a5a08cb2245d076e1c2514d598d9f08c827` |
@@ -42,7 +42,9 @@ The Jolpica data is © Jolpica-F1 contributors, licensed under [Creative Commons
 The `data/` directory separates immutable source data, manual lookups, and generated output:
 
 - `data/raw/`: 14 unmodified CSV tables from the Jolpica-F1 dump. Protected by `.gitattributes` (`data/raw/*.csv -text`) so bytes and SHA-256 checksums stay intact across operating systems.
-- `data/manual/`: team-authored lookup tables (`country_codes.csv` and `driver_birthdates.csv`, added in PR #23) that fill values Jolpica leaves empty. Provenance for both files is pending confirmation.
+- `data/manual/`: team-authored lookup tables (added in PR #23) that fill values Jolpica leaves empty:
+  - `country_codes.csv`: country code to nationality. 249 rows are the `alpha_3_code` and `nationality` columns of `countries.csv` from [Imagin-io/country-nationality-list](https://github.com/Imagin-io/country-nationality-list), unchanged (the repository declares no licence; the pairs are factual data). The team added 10 sports-style codes that Jolpica uses and ISO 3166 does not: `BUL`, `DEN`, `GER`, `MON`, `NED`, `POR`, `ROC`, `RSA`, `SUI`, `URS`.
+  - `driver_birthdates.csv`: birth dates of the 18 drivers whose `date_of_birth` is empty in Jolpica (2025 and 2026 practice and reserve drivers), taken from each driver's English Wikipedia article (text licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 - `data/cleaned/`: 14 standardized CSV files generated from `data/raw/` and `data/manual/` by [scripts/clean_data.py](../scripts/clean_data.py). **Never edit `data/cleaned/` by hand**: edit `scripts/clean_data.py` or `data/manual/` and rebuild.
 
 ## Rebuilding and Validating `data/cleaned/`
@@ -71,7 +73,8 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
    - Missing `driver_nationality` values are filled from `data/manual/country_codes.csv` by `driver_country_code`.
 3. **Session results (`session_entry.csv`, `merged_session_info.csv`):**
    - Keeps only entries belonging to kept (`R` / `SR`) sessions.
-   - Resolves `driver_id` across `round_entry_id -> formula_one_roundentry -> formula_one_teamdriver -> driver_id`.
+   - Adds each result's `driver_id` and `team_id`, resolved across `round_entry_id -> formula_one_roundentry -> formula_one_teamdriver`, whose row holds both ids. Every result has both, and each points to a row of `driver.csv` and `team.csv`.
+   - Finish status: `session_entry_detail` holds `Finished`, a lap deficit (`+1 Lap`) or the reason for stopping (`Engine`, `Accident`, `Disqualified`, `Withdrew`, ...), and `session_entry_is_classified` says whether the result was classified. The two differ: a driver who retired near the end can be classified (`Engine` with `t`), and unclassified results include disqualifications and withdrawals, so code that counts DNFs must state which rule it uses.
    - Preserves real Jolpica `session_entry_time` values only (estimated DNF times and rounding are not added).
 4. **Driver standings (`driver_championship.csv`, `merged_driver_championship_info.csv`):**
    - Keeps standings in kept sessions where both `position` and `highest_finish` are non-empty.
@@ -95,11 +98,11 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 | `data/cleaned/team.csv` | All constructors (name, nationality, country code) | Keyed by `team_id` |
 | `data/cleaned/round.csv` | Non-cancelled race weekends | Links to `circuit_id` |
 | `data/cleaned/session.csv` | Non-cancelled Race (`R`) and Sprint (`SR`) sessions | Links to `round_id` |
-| `data/cleaned/session_entry.csv` | Driver entries for kept sessions | Includes `driver_id` resolved via `round_entry_id` |
+| `data/cleaned/session_entry.csv` | Driver entries for kept sessions | Includes `driver_id` and `team_id` resolved via `round_entry_id` |
 | `data/cleaned/driver_championship.csv` | Driver championship snapshots after kept sessions | Joined with session, round, and circuit info |
 | `data/cleaned/team_championship.csv` | Constructor championship snapshots with non-empty `position` | Links to `session_id` and `team_id` |
 | `data/cleaned/team_members.csv` | All-time driver list per team (`Forename_Surname_DriverId`) | Keyed by `team_id` |
-| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows |
+| `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows, with `driver_id` and `team_id` |
 | `data/cleaned/merged_driver_championship_info.csv` | Driver standings paired with the driver's session result | One result per driver per session (see shared-drive note) |
 | `data/cleaned/merged_team_championship_info.csv` | Constructor standings paired with team roster, round, and circuit | Filtered to kept sessions |
 | `data/cleaned/merged_driver_info.csv` | Every driver-team-season pairing | Built from `formula_one_teamdriver.csv` |
