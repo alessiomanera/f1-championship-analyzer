@@ -39,6 +39,58 @@ USED_IDS = [
     ("team_members.csv", "team_id", "merged_driver_info.csv"),
     ("circuit.csv", "circuit_id", "round.csv"),
 ]
+# Official qualifying order (driver ids, pole first) of one race from
+# before 2023 and one from 2023 on, when Jolpica changed how it stores
+# qualifying positions. Sources, read 4 Dec 2026:
+# https://www.formula1.com/en/results/2021/races/1107/abu-dhabi/qualifying
+# https://www.formula1.com/en/results/2024/races/1229/bahrain/qualifying
+QUALIFYING_ORDER = {
+    ("2021", "Abu Dhabi Grand Prix"): [
+        "831",  # Verstappen
+        "795",  # Hamilton
+        "845",  # Norris
+        "815",  # Perez
+        "830",  # Sainz
+        "820",  # Bottas
+        "843",  # Leclerc
+        "851",  # Tsunoda
+        "838",  # Ocon
+        "816",  # Ricciardo
+        "763",  # Alonso
+        "841",  # Gasly
+        "840",  # Stroll
+        "839",  # Giovinazzi
+        "798",  # Vettel
+        "848",  # Latifi
+        "847",  # Russell
+        "762",  # Raikkonen
+        "852",  # Schumacher
+        "853",  # Mazepin
+    ],
+    ("2024", "Bahrain Grand Prix"): [
+        "831",  # Verstappen
+        "843",  # Leclerc
+        "847",  # Russell
+        "830",  # Sainz
+        "815",  # Perez
+        "763",  # Alonso
+        "845",  # Norris
+        "857",  # Piastri
+        "795",  # Hamilton
+        "807",  # Hulkenberg
+        "851",  # Tsunoda
+        "840",  # Stroll
+        "846",  # Albon
+        "816",  # Ricciardo
+        "824",  # Magnussen
+        "820",  # Bottas
+        "854",  # Zhou
+        "856",  # Sargeant
+        "838",  # Ocon
+        "841",  # Gasly
+    ],
+}
+QUALIFYING_STAGES = {"Q1", "Q2", "Q3"}
 
 
 def read_cleaned(name: str) -> list[dict[str, str]]:
@@ -117,3 +169,60 @@ def test_every_driver_team_and_circuit_is_used(
     assert rows
     unused = [row[column] for row in rows if row[column] not in used]
     assert not unused, f"{len(unused)} rows, first: {unused[:5]}"
+
+
+@pytest.mark.parametrize(
+    ("year", "name"), QUALIFYING_ORDER, ids=lambda value: value
+)
+def test_qualifying_matches_official_classification(
+    year: str, name: str
+) -> None:
+    """Race rows carry the official qualifying position and stage.
+
+    Both races had 20 cars: the top 10 reached Q3, places 11 to 15
+    were knocked out in Q2 and places 16 to 20 in Q1.
+    """
+    rows = [
+        row
+        for row in read_cleaned("merged_session_info.csv")
+        if row["round_date"].startswith(year)
+        and row["round_name"] == name
+        and row["session_type"] == "R"
+    ]
+    actual = {
+        row["driver_id"]: (row["qualifying_position"], row["qualifying_stage"])
+        for row in rows
+    }
+    expected = {}
+    for position, driver_id in enumerate(QUALIFYING_ORDER[year, name], 1):
+        stage = "Q3" if position <= 10 else "Q2" if position <= 15 else "Q1"
+        expected[driver_id] = (str(position), stage)
+    assert actual == expected
+
+
+def test_sprint_rows_have_no_qualifying() -> None:
+    """Sprint qualifying is left out, so sprint rows stay empty."""
+    rows = read_cleaned("merged_session_info.csv")
+    filled = [
+        row["session_entry_id"]
+        for row in rows
+        if row["session_type"] == "SR"
+        and (row["qualifying_position"] or row["qualifying_stage"])
+    ]
+    assert not filled, f"{len(filled)} rows, first: {filled[:5]}"
+
+
+def test_qualifying_stage_is_a_session_or_empty() -> None:
+    """The stage is the last session reached, and every position has one.
+
+    The stage can be filled without a position: Jolpica has 4
+    qualifying entries without a position.
+    """
+    rows = read_cleaned("merged_session_info.csv")
+    bad = [
+        row["session_entry_id"]
+        for row in rows
+        if row["qualifying_stage"] not in {"", *QUALIFYING_STAGES}
+        or (row["qualifying_position"] and not row["qualifying_stage"])
+    ]
+    assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
