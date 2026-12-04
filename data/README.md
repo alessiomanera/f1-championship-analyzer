@@ -45,7 +45,7 @@ The `data/` directory separates immutable source data, manual lookups, and gener
 - `data/manual/`: team-authored lookup tables (added in PR #23) that fill values Jolpica leaves empty:
   - `country_codes.csv`: country code to nationality. 249 rows are the `alpha_3_code` and `nationality` columns of `countries.csv` from [Imagin-io/country-nationality-list](https://github.com/Imagin-io/country-nationality-list), unchanged (the repository declares no licence; the pairs are factual data). The team added 10 sports-style codes that Jolpica uses and ISO 3166 does not: `BUL`, `DEN`, `GER`, `MON`, `NED`, `POR`, `ROC`, `RSA`, `SUI`, `URS`.
   - `driver_birthdates.csv`: birth dates of the 18 drivers whose `date_of_birth` is empty in Jolpica (2025 and 2026 practice and reserve drivers), taken from each driver's English Wikipedia article (text licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
-- `data/cleaned/`: 14 standardized CSV files generated from `data/raw/` and `data/manual/` by [scripts/clean_data.py](../scripts/clean_data.py). **Never edit `data/cleaned/` by hand**: edit `scripts/clean_data.py` or `data/manual/` and rebuild.
+- `data/cleaned/`: 14 standardized CSV files generated from `data/raw/` and `data/manual/` by [scripts/clean_data.py](../scripts/clean_data.py), covering the seasons from 2006 on (see the first cleaning rule). **Never edit `data/cleaned/` by hand**: edit `scripts/clean_data.py` or `data/manual/` and rebuild.
 
 ## Rebuilding and Validating `data/cleaned/`
 
@@ -65,6 +65,11 @@ The script uses only Python's standard library (`csv`, `pathlib`, `collections.a
 
 Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 
+0. **Seasons from 2006 (`FIRST_SEASON`):**
+   - The team decided on 4 Dec 2026 to keep only the seasons from 2006 on: 2006 introduced the knockout qualifying (Q1, Q2, Q3) still used today, and earlier seasons followed other qualifying and points rules. `data/raw/` keeps the full history.
+   - The cut runs down the links between tables: seasons by year, rounds by `season_id`, sessions by `round_id`, results and standings by `session_id`.
+   - Drivers, teams and circuits have no date of their own: a driver or team is kept when it has a seat (`formula_one_teamdriver`) in a kept season, a circuit when a kept round is held there.
+   - From 2006 to 2026 this keeps 21 seasons, 422 rounds, 452 race and sprint sessions, 9,419 results, 122 drivers, 33 teams and 39 circuits.
 1. **Rounds and sessions (`round.csv`, `session.csv`):**
    - Cancelled rounds (`is_cancelled == "t"`) are removed from `round.csv`.
    - `session.csv` keeps only non-cancelled scoring sessions (`type` in `{"R", "SR"}`, Race and Sprint Race). Practice and qualifying sessions are excluded for now.
@@ -79,12 +84,12 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 4. **Driver standings (`driver_championship.csv`, `merged_driver_championship_info.csv`):**
    - Keeps standings in kept sessions where both `position` and `highest_finish` are non-empty.
    - `merged_driver_championship_info.csv` joins each standing with that driver's own result in the same session via `(session_id, driver_id)`.
-   - **Shared drives (1950s):** when a driver has two entries in the same session, the first entry in Jolpica's order (the better-placed result) is used. Season point totals should be summed from `session_entry.csv`, not `merged_driver_championship_info.csv`.
+   - Since 2006 every driver has at most one entry per session. Season point totals should still be summed from `session_entry.csv`: a standing row exists only when the driver has a championship position.
 5. **Team standings and rosters (`team_championship.csv`, `team_members.csv`, `merged_team_championship_info.csv`):**
-   - Keeps team standings with a non-empty `position` (`merged_team_championship_info.csv` filters to kept sessions).
-   - `team_members.csv` lists every driver ever entered by each team across all seasons as `Forename_Surname_DriverId`, sorted by numeric `driver_id`.
+   - Keeps team standings in kept sessions with a non-empty `position`.
+   - `team_members.csv` lists every driver each team entered from 2006 on as `Forename_Surname_DriverId`, sorted by numeric `driver_id`.
 6. **Driver-team seats (`merged_driver_info.csv`):**
-   - Joins every `formula_one_teamdriver` row with its driver, team, and season metadata.
+   - Joins every `formula_one_teamdriver` row (seat) of a kept season with its driver, team, and season metadata.
 
 ## Files in `data/cleaned/` and `data/manual/`
 
@@ -92,17 +97,17 @@ Implemented in [scripts/clean_data.py](../scripts/clean_data.py):
 | --- | --- | --- |
 | `data/manual/country_codes.csv` | Country code to nationality lookup | Used by `clean_data.py` to fill missing `driver_nationality` |
 | `data/manual/driver_birthdates.csv` | Missing driver birth dates | Used by `clean_data.py` to fill missing `driver_date_of_birth` |
-| `data/cleaned/season.csv` | All seasons (`season_year`, `season_id`, `championship_system_id`) | 1:1 from `formula_one_season.csv` |
-| `data/cleaned/circuit.csv` | All circuits (name, locality, altitude, longitude, country, code) | 1:1 from `formula_one_circuit.csv` |
-| `data/cleaned/driver.csv` | All drivers enriched with manual birth dates and nationalities | Keyed by `driver_id` |
-| `data/cleaned/team.csv` | All constructors (name, nationality, country code) | Keyed by `team_id` |
-| `data/cleaned/round.csv` | Non-cancelled race weekends | Links to `circuit_id` |
+| `data/cleaned/season.csv` | Seasons from 2006 (`season_year`, `season_id`, `championship_system_id`) | From `formula_one_season.csv` |
+| `data/cleaned/circuit.csv` | Circuits of the kept rounds (name, locality, altitude, longitude, country, code) | From `formula_one_circuit.csv` |
+| `data/cleaned/driver.csv` | Drivers with a seat since 2006, enriched with manual birth dates and nationalities | Keyed by `driver_id` |
+| `data/cleaned/team.csv` | Constructors with a seat since 2006 (name, nationality, country code) | Keyed by `team_id` |
+| `data/cleaned/round.csv` | Non-cancelled race weekends since 2006 | Links to `circuit_id` |
 | `data/cleaned/session.csv` | Non-cancelled Race (`R`) and Sprint (`SR`) sessions | Links to `round_id` |
 | `data/cleaned/session_entry.csv` | Driver entries for kept sessions | Includes `driver_id` and `team_id` resolved via `round_entry_id` |
 | `data/cleaned/driver_championship.csv` | Driver championship snapshots after kept sessions | Joined with session, round, and circuit info |
 | `data/cleaned/team_championship.csv` | Constructor championship snapshots with non-empty `position` | Links to `session_id` and `team_id` |
-| `data/cleaned/team_members.csv` | All-time driver list per team (`Forename_Surname_DriverId`) | Keyed by `team_id` |
+| `data/cleaned/team_members.csv` | Drivers per team since 2006 (`Forename_Surname_DriverId`) | Keyed by `team_id` |
 | `data/cleaned/merged_session_info.csv` | Denormalized session entries with session, round, and circuit | Built from kept `session_entry` rows, with `driver_id` and `team_id` |
 | `data/cleaned/merged_driver_championship_info.csv` | Driver standings paired with the driver's session result | One result per driver per session (see shared-drive note) |
 | `data/cleaned/merged_team_championship_info.csv` | Constructor standings paired with team roster, round, and circuit | Filtered to kept sessions |
-| `data/cleaned/merged_driver_info.csv` | Every driver-team-season pairing | Built from `formula_one_teamdriver.csv` |
+| `data/cleaned/merged_driver_info.csv` | Every driver-team-season pairing since 2006 | Built from `formula_one_teamdriver.csv` |

@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- Tests that no cleaned table holds a season before 2006 and that sessions, results, standings, drivers, teams and circuits all belong to a kept season (#34).
 - `driver_id` and `team_id` on every race and sprint result in `session_entry.csv` and `merged_session_info.csv`, so results link to their driver and team (#31).
 - Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).
 - Root `main.py` entry point calling `f1_championship_analyzer.cli.main()` so `python main.py -h` runs the CLI (#18).
@@ -13,6 +14,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- `data/cleaned/` keeps only the seasons from 2006 on (`FIRST_SEASON` in `scripts/clean_data.py`), the start of the Q1, Q2, Q3 qualifying format; drivers, teams and circuits are kept when a kept season uses them, and team standings follow the kept sessions. `README.md` and `data/README.md` explain the cut (#34).
 - `data/README.md` records the sources of the hand-made files in `data/manual/` and explains how finish status works (`session_entry_detail`, `session_entry_is_classified`); `README.md` lists the Jolpica tables we keep (#31).
 - Expanded `data/README.md` with the `data/` directory layout, cleaning and join rules from `scripts/clean_data.py`, and table guide (#29), and synced `README.md`, `ROADMAP.md` and `CONTRIBUTING.md` after `v0.1.0`.
 - Aligned `ruff` to PEP 8's 79-character line limit (`line-length = 79` in `pyproject.toml`), reformatted the package and tests, added the English-only rule to `AGENTS.md`, and documented entry points and the Task 2 `argparse` checklist in `CONTRIBUTING.md`, `README.md` and `ROADMAP.md` (#18).
