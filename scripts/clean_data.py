@@ -11,6 +11,12 @@ table they come from.
 
 The hand-made inputs in ``data/manual/`` fill values Jolpica leaves
 empty; they are documented in ``data/README.md``.
+
+Only the seasons from ``FIRST_SEASON`` on are kept. Rounds are cut by
+season, sessions by round, and results and standings by session.
+Drivers, teams and circuits have no date of their own: a driver or
+team is kept when it has a seat in a kept season, a circuit when a
+kept round is held there.
 """
 
 import csv
@@ -27,6 +33,10 @@ COUNTRY_CODES = MANUAL_DIR / "country_codes.csv"
 DRIVER_BIRTHDATES = MANUAL_DIR / "driver_birthdates.csv"
 
 Row = dict[str, str]
+
+# First season kept: 2006 introduced the Q1, Q2, Q3 qualifying format
+# and the rules the sport still follows (team decision, 4 Dec 2026).
+FIRST_SEASON = 2006
 
 # Race and sprint race sessions: the only ones that score points.
 SCORING_SESSION_TYPES = {"R", "SR"}
@@ -175,23 +185,28 @@ def index_by(rows: Iterable[Row], key: str) -> dict[str, Row]:
 
 
 def load_seasons() -> list[Row]:
-    """Return every season."""
-    return rename(read_raw("season"), SEASON_COLUMNS)
+    """Return the seasons from ``FIRST_SEASON`` on."""
+    kept = [
+        row for row in read_raw("season") if int(row["year"]) >= FIRST_SEASON
+    ]
+    return rename(kept, SEASON_COLUMNS)
 
 
-def load_circuits() -> list[Row]:
-    """Return every circuit."""
-    return rename(read_raw("circuit"), CIRCUIT_COLUMNS)
+def load_circuits(circuit_ids: set[str]) -> list[Row]:
+    """Return the circuits whose id is in ``circuit_ids``."""
+    kept = [row for row in read_raw("circuit") if row["id"] in circuit_ids]
+    return rename(kept, CIRCUIT_COLUMNS)
 
 
-def load_drivers() -> list[Row]:
-    """Return every driver, filling values Jolpica leaves empty.
+def load_drivers(driver_ids: set[str]) -> list[Row]:
+    """Return the drivers in ``driver_ids``, filling empty values.
 
     A missing birth date comes from
     ``data/manual/driver_birthdates.csv``; a missing nationality comes
     from ``country_codes.csv``, looked up by the driver's country code.
     """
-    drivers = rename(read_raw("driver"), DRIVER_COLUMNS)
+    kept = [row for row in read_raw("driver") if row["id"] in driver_ids]
+    drivers = rename(kept, DRIVER_COLUMNS)
     birthdates = index_by(read_rows(DRIVER_BIRTHDATES), "driver_id")
     nationalities = index_by(read_rows(COUNTRY_CODES), "country_code")
     for driver in drivers:
@@ -206,25 +221,42 @@ def load_drivers() -> list[Row]:
     return drivers
 
 
-def load_teams() -> list[Row]:
-    """Return every team."""
-    return rename(read_raw("team"), TEAM_COLUMNS)
+def load_teams(team_ids: set[str]) -> list[Row]:
+    """Return the teams whose id is in ``team_ids``."""
+    kept = [row for row in read_raw("team") if row["id"] in team_ids]
+    return rename(kept, TEAM_COLUMNS)
 
 
-def load_rounds() -> list[Row]:
-    """Return every round that was not cancelled."""
-    kept = [row for row in read_raw("round") if row["is_cancelled"] != "t"]
+def load_rounds(season_ids: set[str]) -> list[Row]:
+    """Return the rounds of the given seasons that were not cancelled."""
+    kept = [
+        row
+        for row in read_raw("round")
+        if row["season_id"] in season_ids and row["is_cancelled"] != "t"
+    ]
     return rename(kept, ROUND_COLUMNS)
 
 
-def load_sessions() -> list[Row]:
-    """Return the race and sprint sessions that were not cancelled."""
+def load_sessions(round_ids: set[str]) -> list[Row]:
+    """Return the race and sprint sessions of the given rounds.
+
+    Cancelled sessions are left out.
+    """
     kept = [
         row
         for row in read_raw("session")
-        if row["type"] in SCORING_SESSION_TYPES and row["is_cancelled"] != "t"
+        if row["round_id"] in round_ids
+        and row["type"] in SCORING_SESSION_TYPES
+        and row["is_cancelled"] != "t"
     ]
     return rename(kept, SESSION_COLUMNS)
+
+
+def load_team_drivers(season_ids: set[str]) -> list[Row]:
+    """Return the raw team driver rows (seats) of the given seasons."""
+    return [
+        row for row in read_raw("teamdriver") if row["season_id"] in season_ids
+    ]
 
 
 def team_driver_of_entry() -> dict[str, Row]:
@@ -240,14 +272,16 @@ def team_driver_of_entry() -> dict[str, Row]:
     }
 
 
-def team_members(drivers: dict[str, Row]) -> list[Row]:
-    """Return one row per team listing every driver it ever entered.
+def team_members(
+    team_drivers: list[Row], drivers: dict[str, Row]
+) -> list[Row]:
+    """Return one row per team listing every driver in ``team_drivers``.
 
     Each member is written as ``Forename_Surname_DriverId``, sorted by
     driver id; teams appear in the order they first show up in Jolpica.
     """
     members: dict[str, set[str]] = {}
-    for row in read_raw("teamdriver"):
+    for row in team_drivers:
         members.setdefault(row["team_id"], set()).add(row["driver_id"])
     result = []
     for team_id, driver_ids in members.items():
@@ -276,11 +310,13 @@ def with_session_details(
 def main() -> None:
     """Rebuild every cleaned file."""
     seasons = load_seasons()
-    circuits = load_circuits()
-    drivers = load_drivers()
-    teams = load_teams()
-    rounds = load_rounds()
-    sessions = load_sessions()
+    season_ids = {row["season_id"] for row in seasons}
+    rounds = load_rounds(season_ids)
+    sessions = load_sessions({row["round_id"] for row in rounds})
+    team_drivers = load_team_drivers(season_ids)
+    circuits = load_circuits({row["circuit_id"] for row in rounds})
+    drivers = load_drivers({row["driver_id"] for row in team_drivers})
+    teams = load_teams({row["team_id"] for row in team_drivers})
 
     season_by_id = index_by(seasons, "season_id")
     circuit_by_id = index_by(circuits, "circuit_id")
@@ -373,8 +409,8 @@ def main() -> None:
     )
 
     # Join each standing with that driver's own result in the session.
-    # Shared drives (1950s) give a driver two entries in one session:
-    # the first one in Jolpica's order, the better placed, is used.
+    # Since 2006 a driver has at most one entry per session; if Jolpica
+    # ever lists two, the first one in its order is used.
     entry_of_driver: dict[tuple[str, str], Row] = {}
     for entry in entries:
         key = (entry["session_id"], entry["driver_id"])
@@ -424,10 +460,13 @@ def main() -> None:
         ),
     )
 
-    # Team standings: every session with a position, merged only for
-    # the kept sessions.
+    # Team standings after each kept session, for teams with a position.
     team_standings = rename(
-        (row for row in read_raw("teamchampionship") if row["position"]),
+        (
+            row
+            for row in read_raw("teamchampionship")
+            if row["session_id"] in session_by_id and row["position"]
+        ),
         TEAM_CHAMPIONSHIP_COLUMNS,
     )
     write_rows(
@@ -435,7 +474,7 @@ def main() -> None:
         list(TEAM_CHAMPIONSHIP_COLUMNS.values()),
         team_standings,
     )
-    members = team_members(driver_by_id)
+    members = team_members(team_drivers, driver_by_id)
     write_rows("team_members.csv", ["team_id", "team_members"], members)
     members_by_team = index_by(members, "team_id")
     write_rows(
@@ -466,11 +505,10 @@ def main() -> None:
                 **members_by_team[row["team_id"]],
             }
             for row in team_standings
-            if row["session_id"] in session_by_id
         ),
     )
 
-    # Every driver's seat in every season.
+    # Every driver's seat in every kept season.
     write_rows(
         "merged_driver_info.csv",
         [
@@ -488,7 +526,7 @@ def main() -> None:
                 **team_by_id[row["team_id"]],
                 **season_by_id[row["season_id"]],
             }
-            for row in read_raw("teamdriver")
+            for row in team_drivers
         ),
     )
 

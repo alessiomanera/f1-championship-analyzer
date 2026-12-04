@@ -69,6 +69,8 @@ All three ways to launch the CLI call the same `main()` function in `src/f1_cham
 
 The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950. We keep 14 of its tables (seasons, rounds, sessions, results, drivers, teams, circuits, standings and points systems); its lap times and pit stops are left out for now.
 
+The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `data/cleaned/`. 2006 introduced the three-part knockout qualifying (Q1, Q2, Q3) that Formula 1 still uses, and two decades of races are enough for the project; earlier seasons followed other qualifying and points rules that the tool would have to model separately. `data/raw/` keeps the full history, so the cut can be moved by changing `FIRST_SEASON` in `scripts/clean_data.py`.
+
 | Resource | Link |
 | --- | --- |
 | Project | <https://github.com/jolpica/jolpica-f1> |
