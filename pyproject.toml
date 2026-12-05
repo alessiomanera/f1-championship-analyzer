@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "f1-championship-analyzer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Command-line tool that loads Formula 1 race history from CSV files and analyses championships."
 readme = "README.md"
 requires-python = ">=3.12"
