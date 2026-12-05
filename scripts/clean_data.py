@@ -171,6 +171,18 @@ def write_rows(name: str, rows: Iterable[Row]) -> None:
         writer.writerows(rows)
 
 
+def three_decimals(time: str) -> str:
+    """Return a Jolpica time as ``HH:MM:SS.sss``, or ``""`` if empty.
+
+    Jolpica drops trailing zeros (``01:30:50.16`` is ``01:30:50.160``),
+    so padding with zeros keeps the value and gives one format.
+    """
+    if not time:
+        return ""
+    seconds, _, fraction = time.partition(".")
+    return f"{seconds}.{fraction.ljust(3, '0')}"
+
+
 def index_by(rows: Iterable[Row], key: str) -> dict[str, Row]:
     """Return the rows in a dict keyed by the value of ``key``."""
     return {row[key]: row for row in rows}
@@ -278,7 +290,7 @@ def load_results(sessions: dict[str, Row]) -> list[Row]:
             "position": raw["position"],
             "points": raw["points"],
             "laps": raw["laps_completed"],
-            "finish_time": raw["time"],
+            "finish_time": three_decimals(raw["time"]),
             # Jolpica writes 0 when the driver set no timed lap.
             "fastest_lap_rank": (
                 ""
