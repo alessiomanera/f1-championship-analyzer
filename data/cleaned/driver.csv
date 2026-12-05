@@ -1,123 +1,105 @@
-driver_forename,driver_surname,driver_date_of_birth,driver_nationality,driver_country_code,driver_id
-Michael,Schumacher,1969-01-03,German,DEU,703
-Rubens,Barrichello,1972-05-23,Brazilian,BRA,715
-Luca,Badoer,1971-01-25,Italian,ITA,716
-David,Coulthard,1971-03-27,British,GBR,728
-Jacques,Villeneuve,1971-04-09,Canadian,CAN,742
-Giancarlo,Fisichella,1973-01-14,Italian,ITA,744
-Jarno,Trulli,1974-07-13,Italian,ITA,747
-Ralf,Schumacher,1975-06-30,German,DEU,748
-Alexander,Wurz,1974-02-15,Austrian,AUT,750
-Pedro,de la Rosa,1971-02-24,Spanish,ESP,754
-Nick,Heidfeld,1977-05-10,German,DEU,758
-Jenson,Button,1980-01-19,British,GBR,759
-Kimi,Räikkönen,1979-10-17,Finnish,FIN,762
-Fernando,Alonso,1981-07-29,Spanish,ESP,763
-Juan,Pablo Montoya,1975-09-20,Colombian,COL,764
-Mark,Webber,1976-08-27,Australian,AUS,768
-Takuma,Sato,1977-01-28,Japanese,JPN,769
-Felipe,Massa,1981-04-25,Brazilian,BRA,770
-Anthony,Davidson,1979-04-18,British,GBR,772
-Christian,Klien,1983-02-07,Austrian,AUT,779
-Timo,Glock,1982-03-18,German,DEU,782
-Narain,Karthikeyan,1977-01-14,Indian,IND,783
-Tiago,Monteiro,1976-07-24,Portuguese,PRT,784
-Christijan,Albers,1979-04-16,Dutch,NLD,786
-Vitantonio,Liuzzi,1980-08-06,Italian,ITA,787
-Robert,Doornbos,1981-09-23,Dutch,NLD,788
-Nico,Rosberg,1985-06-27,German,DEU,789
-Scott,Speed,1983-01-24,American,USA,790
-Yuji,Ide,1975-01-21,Japanese,JPN,791
-Franck,Montagny,1978-01-05,French,FRA,792
-Sakon,Yamamoto,1982-07-09,Japanese,JPN,793
-Robert,Kubica,1984-12-07,Polish,POL,794
-Lewis,Hamilton,1985-01-07,British,GBR,795
-Heikki,Kovalainen,1981-10-19,Finnish,FIN,796
-Adrian,Sutil,1983-01-11,German,DEU,797
-Sebastian,Vettel,1987-07-03,German,DEU,798
-Markus,Winkelhock,1980-06-13,German,DEU,799
-Kazuki,Nakajima,1985-01-11,Japanese,JPN,800
-Sébastien,Bourdais,1979-02-28,French,FRA,801
-Nelson,Piquet Jr.,1985-07-25,Brazilian,BRA,802
-Sébastien,Buemi,1988-10-31,Swiss,CHE,803
-Jaime,Alguersuari,1990-03-23,Spanish,ESP,804
-Romain,Grosjean,1986-04-17,French,FRA,805
-Kamui,Kobayashi,1986-09-13,Japanese,JPN,806
-Nico,Hülkenberg,1987-08-19,German,DEU,807
-Bruno,Senna,1983-10-15,Brazilian,BRA,808
-Vitaly,Petrov,1984-09-08,Russian,RUS,809
-Lucas,di Grassi,1984-08-11,Brazilian,BRA,810
-Karun,Chandhok,1984-01-19,Indian,IND,811
-Paul,di Resta,1986-04-16,British,GBR,812
-Jérôme,d'Ambrosio,1985-12-27,Belgian,BEL,813
-Pastor,Maldonado,1985-03-09,Venezuelan,VEN,814
-Sergio,Pérez,1990-01-26,Mexican,MEX,815
-Daniel,Ricciardo,1989-07-01,Australian,AUS,816
-Jean-Éric,Vergne,1990-04-25,French,FRA,817
-Charles,Pic,1990-02-15,French,FRA,818
-Esteban,Gutiérrez,1991-08-05,Mexican,MEX,819
-Valtteri,Bottas,1989-08-28,Finnish,FIN,820
-Jules,Bianchi,1989-08-03,French,FRA,821
-Max,Chilton,1991-04-21,British,GBR,822
-Giedo,van der Garde,1985-04-25,Dutch,NLD,823
-Kevin,Magnussen,1992-10-05,Danish,DNK,824
-Daniil,Kvyat,1994-04-26,Russian,RUS,825
-Marcus,Ericsson,1990-09-02,Swedish,SWE,826
-André,Lotterer,1981-11-19,German,DEU,827
-Will,Stevens,1991-06-28,British,GBR,828
-Felipe,Nasr,1992-08-21,Brazilian,BRA,829
-Carlos,Sainz,1994-09-01,Spanish,ESP,830
-Max,Verstappen,1997-09-30,Dutch,NLD,831
-Roberto,Merhi,1991-03-22,Spanish,ESP,832
-Alexander,Rossi,1991-09-25,American,USA,833
-Jolyon,Palmer,1991-01-20,British,GBR,834
-Pascal,Wehrlein,1994-10-18,German,DEU,835
-Rio,Haryanto,1993-01-22,Indonesian,IDN,836
-Stoffel,Vandoorne,1992-03-26,Belgian,BEL,837
-Esteban,Ocon,1996-09-17,French,FRA,838
-Antonio,Giovinazzi,1993-12-14,Italian,ITA,839
-Lance,Stroll,1998-10-29,Canadian,CAN,840
-Pierre,Gasly,1996-02-07,French,FRA,841
-Brendon,Hartley,1989-11-10,New Zealander,NZL,842
-Charles,Leclerc,1997-10-16,Monegasque,MCO,843
-Sergey,Sirotkin,1995-08-27,Russian,RUS,844
-Lando,Norris,1999-11-13,British,GBR,845
-Alexander,Albon,1996-03-23,Thai,THA,846
-George,Russell,1998-02-15,British,GBR,847
-Nicholas,Latifi,1995-06-29,Canadian,CAN,848
-Jack,Aitken,1995-09-23,British,GBR,849
-Pietro,Fittipaldi,1996-06-25,Brazilian,BRA,850
-Yuki,Tsunoda,2000-05-11,Japanese,JPN,851
-Mick,Schumacher,1999-03-22,German,DEU,852
-Nikita,Mazepin,1999-03-02,Russian,RUS,853
-Guanyu,Zhou,1999-05-30,Chinese,CHN,854
-Nyck,de Vries,1995-02-06,Dutch,NLD,855
-Logan,Sargeant,2000-12-31,American,USA,856
-Oscar,Piastri,2001-04-06,Australian,AUS,857
-Liam,Lawson,2002-02-11,New Zealander,NZL,858
-Oliver,Bearman,2005-05-08,British,GBR,859
-Franco,Colapinto,2003-05-27,Argentine,ARG,860
-Jack,Doohan,2003-01-20,Australian,AUS,861
-Gabriel,Bortoleto,2004-10-14,Brazilian,BRA,862
-Andrea Kimi,Antonelli,2006-08-25,Italian,ITA,863
-Isack,Hadjar,2004-09-28,French,FRA,864
-Patricio,O'Ward,1999-05-06,Mexican,MEX,865
-Ayumu,Iwasa,2001-09-22,Japanese,JPN,866
-Arthur,Leclerc,2000-10-14,Monegasque,MON,867
-Luke,Browning,2002-01-31,"British, UK",GBR,868
-Paul,Aron,2004-02-04,Estonian,EST,869
-Jak,Crawford,2005-05-02,American,USA,870
-Cian,Shields,2005-03-07,"British, UK",GBR,871
-Ryo,Hirakawa,1994-03-07,Japanese,JPN,872
-Arvid,Lindblad,2007-08-08,British,GBR,873
-Dino,Beganovic,2004-01-19,Swedish,SWE,908
-Alexander,Dunne,2005-11-11,Irish,IRL,909
-Victor,Martins,2001-06-16,French,FRA,910
-Frederik,Vesti,2002-01-13,Danish,DEN,911
-Antonio,Fuoco,1996-05-20,Italian,ITA,912
-Felipe,Drugovich,2000-05-23,Brazilian,BRA,913
-Colton,Herta,2000-03-30,American,USA,914
-Leonardo,Fornaroli,2004-12-03,Italian,ITA,915
-Freddie,Slater,2008-08-09,"British, UK",GBR,916
-Nikola,Tsolov,2006-12-21,Bulgarian,BUL,917
-Gabriele,Mini,2005-03-20,Italian,ITA,918
+driver_id,code,first_name,last_name,date_of_birth,nationality,country_code,permanent_number
+703,MSC,Michael,Schumacher,1969-01-03,German,DEU,
+715,BAR,Rubens,Barrichello,1972-05-23,Brazilian,BRA,
+716,BAD,Luca,Badoer,1971-01-25,Italian,ITA,
+728,COU,David,Coulthard,1971-03-27,British,GBR,
+742,VIL,Jacques,Villeneuve,1971-04-09,Canadian,CAN,
+744,FIS,Giancarlo,Fisichella,1973-01-14,Italian,ITA,
+747,TRU,Jarno,Trulli,1974-07-13,Italian,ITA,
+748,SCH,Ralf,Schumacher,1975-06-30,German,DEU,
+750,WUR,Alexander,Wurz,1974-02-15,Austrian,AUT,
+754,DLR,Pedro,de la Rosa,1971-02-24,Spanish,ESP,
+758,HEI,Nick,Heidfeld,1977-05-10,German,DEU,
+759,BUT,Jenson,Button,1980-01-19,British,GBR,22
+762,RAI,Kimi,Räikkönen,1979-10-17,Finnish,FIN,7
+763,ALO,Fernando,Alonso,1981-07-29,Spanish,ESP,14
+764,MON,Juan,Pablo Montoya,1975-09-20,Colombian,COL,
+768,WEB,Mark,Webber,1976-08-27,Australian,AUS,
+769,SAT,Takuma,Sato,1977-01-28,Japanese,JPN,
+770,MAS,Felipe,Massa,1981-04-25,Brazilian,BRA,19
+772,DAV,Anthony,Davidson,1979-04-18,British,GBR,
+779,KLI,Christian,Klien,1983-02-07,Austrian,AUT,
+782,GLO,Timo,Glock,1982-03-18,German,DEU,
+783,KAR,Narain,Karthikeyan,1977-01-14,Indian,IND,
+784,TMO,Tiago,Monteiro,1976-07-24,Portuguese,PRT,
+786,ALB,Christijan,Albers,1979-04-16,Dutch,NLD,
+787,LIU,Vitantonio,Liuzzi,1980-08-06,Italian,ITA,
+788,DOO,Robert,Doornbos,1981-09-23,Dutch,NLD,
+789,ROS,Nico,Rosberg,1985-06-27,German,DEU,6
+790,SPE,Scott,Speed,1983-01-24,American,USA,
+791,IDE,Yuji,Ide,1975-01-21,Japanese,JPN,
+792,FMO,Franck,Montagny,1978-01-05,French,FRA,
+793,YAM,Sakon,Yamamoto,1982-07-09,Japanese,JPN,
+794,KUB,Robert,Kubica,1984-12-07,Polish,POL,88
+795,HAM,Lewis,Hamilton,1985-01-07,British,GBR,44
+796,KOV,Heikki,Kovalainen,1981-10-19,Finnish,FIN,
+797,SUT,Adrian,Sutil,1983-01-11,German,DEU,99
+798,VET,Sebastian,Vettel,1987-07-03,German,DEU,5
+799,WIN,Markus,Winkelhock,1980-06-13,German,DEU,
+800,NAK,Kazuki,Nakajima,1985-01-11,Japanese,JPN,
+801,BOU,Sébastien,Bourdais,1979-02-28,French,FRA,
+802,PIQ,Nelson,Piquet Jr.,1985-07-25,Brazilian,BRA,
+803,BUE,Sébastien,Buemi,1988-10-31,Swiss,CHE,
+804,ALG,Jaime,Alguersuari,1990-03-23,Spanish,ESP,
+805,GRO,Romain,Grosjean,1986-04-17,French,FRA,8
+806,KOB,Kamui,Kobayashi,1986-09-13,Japanese,JPN,10
+807,HUL,Nico,Hülkenberg,1987-08-19,German,DEU,27
+808,SEN,Bruno,Senna,1983-10-15,Brazilian,BRA,
+809,PET,Vitaly,Petrov,1984-09-08,Russian,RUS,
+810,DIG,Lucas,di Grassi,1984-08-11,Brazilian,BRA,
+811,CHA,Karun,Chandhok,1984-01-19,Indian,IND,
+812,DIR,Paul,di Resta,1986-04-16,British,GBR,40
+813,DAM,Jérôme,d'Ambrosio,1985-12-27,Belgian,BEL,
+814,MAL,Pastor,Maldonado,1985-03-09,Venezuelan,VEN,13
+815,PER,Sergio,Pérez,1990-01-26,Mexican,MEX,11
+816,RIC,Daniel,Ricciardo,1989-07-01,Australian,AUS,3
+817,VER,Jean-Éric,Vergne,1990-04-25,French,FRA,25
+818,PIC,Charles,Pic,1990-02-15,French,FRA,
+819,GUT,Esteban,Gutiérrez,1991-08-05,Mexican,MEX,21
+820,BOT,Valtteri,Bottas,1989-08-28,Finnish,FIN,77
+821,BIA,Jules,Bianchi,1989-08-03,French,FRA,17
+822,CHI,Max,Chilton,1991-04-21,British,GBR,4
+823,VDG,Giedo,van der Garde,1985-04-25,Dutch,NLD,
+824,MAG,Kevin,Magnussen,1992-10-05,Danish,DNK,20
+825,KVY,Daniil,Kvyat,1994-04-26,Russian,RUS,26
+826,ERI,Marcus,Ericsson,1990-09-02,Swedish,SWE,9
+827,LOT,André,Lotterer,1981-11-19,German,DEU,45
+828,STE,Will,Stevens,1991-06-28,British,GBR,28
+829,NAS,Felipe,Nasr,1992-08-21,Brazilian,BRA,12
+830,SAI,Carlos,Sainz,1994-09-01,Spanish,ESP,55
+831,VER,Max,Verstappen,1997-09-30,Dutch,NLD,3
+832,MER,Roberto,Merhi,1991-03-22,Spanish,ESP,98
+833,RSS,Alexander,Rossi,1991-09-25,American,USA,53
+834,PAL,Jolyon,Palmer,1991-01-20,British,GBR,30
+835,WEH,Pascal,Wehrlein,1994-10-18,German,DEU,94
+836,HAR,Rio,Haryanto,1993-01-22,Indonesian,IDN,88
+837,VAN,Stoffel,Vandoorne,1992-03-26,Belgian,BEL,2
+838,OCO,Esteban,Ocon,1996-09-17,French,FRA,31
+839,GIO,Antonio,Giovinazzi,1993-12-14,Italian,ITA,99
+840,STR,Lance,Stroll,1998-10-29,Canadian,CAN,18
+841,GAS,Pierre,Gasly,1996-02-07,French,FRA,10
+842,HAR,Brendon,Hartley,1989-11-10,New Zealander,NZL,28
+843,LEC,Charles,Leclerc,1997-10-16,Monegasque,MCO,16
+844,SIR,Sergey,Sirotkin,1995-08-27,Russian,RUS,35
+845,NOR,Lando,Norris,1999-11-13,British,GBR,1
+846,ALB,Alexander,Albon,1996-03-23,Thai,THA,23
+847,RUS,George,Russell,1998-02-15,British,GBR,63
+848,LAT,Nicholas,Latifi,1995-06-29,Canadian,CAN,6
+849,AIT,Jack,Aitken,1995-09-23,British,GBR,89
+850,FIT,Pietro,Fittipaldi,1996-06-25,Brazilian,BRA,51
+851,TSU,Yuki,Tsunoda,2000-05-11,Japanese,JPN,22
+852,MSC,Mick,Schumacher,1999-03-22,German,DEU,47
+853,MAZ,Nikita,Mazepin,1999-03-02,Russian,RUS,9
+854,ZHO,Guanyu,Zhou,1999-05-30,Chinese,CHN,24
+855,DEV,Nyck,de Vries,1995-02-06,Dutch,NLD,21
+856,SAR,Logan,Sargeant,2000-12-31,American,USA,2
+857,PIA,Oscar,Piastri,2001-04-06,Australian,AUS,81
+858,LAW,Liam,Lawson,2002-02-11,New Zealander,NZL,30
+859,BEA,Oliver,Bearman,2005-05-08,British,GBR,87
+860,COL,Franco,Colapinto,2003-05-27,Argentine,ARG,43
+861,DOO,Jack,Doohan,2003-01-20,Australian,AUS,7
+862,BOR,Gabriel,Bortoleto,2004-10-14,Brazilian,BRA,5
+863,ANT,Andrea Kimi,Antonelli,2006-08-25,Italian,ITA,12
+864,HAD,Isack,Hadjar,2004-09-28,French,FRA,6
+872,HIR,Ryo,Hirakawa,1994-03-07,Japanese,JPN,50
+873,LIN,Arvid,Lindblad,2007-08-08,British,GBR,41
