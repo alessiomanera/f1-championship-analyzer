@@ -27,6 +27,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- `data/README.md` now describes `status` and `finish_time` from 2023, when Jolpica writes `Lapped` without the number of laps, often `Retired` without a reason, and a time for lapped and retired drivers; tests guard both columns and check that no cell holds a placeholder such as `NA` or `None` (#37).
 - Driver standings no longer leave out drivers who had not yet finished a race: 9 standings after 2026 races were missing, such as Piastri after round 1 (#37).
 - `data/cleaned/` is rebuilt from the raw Jolpica tables by `scripts/clean_data.py` instead of being edited by hand; the raw tables moved to `data/raw/` and the hand-made `country_codes.csv` and the missing birth dates (`driver_birthdates.csv`) live in `data/manual/` (#26).
 - Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (whole-word names since #37) (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
