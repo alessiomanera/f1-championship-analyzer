@@ -49,6 +49,7 @@ tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
 scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
+tools/                          the first cleaning notebook, kept as a record (not run)
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```
@@ -72,6 +73,8 @@ The tool will read relational CSV files stored in `data/`, so it runs fully offl
 The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `data/cleaned/`. 2006 introduced the three-part knockout qualifying (Q1, Q2, Q3) that Formula 1 still uses, and two decades of races are enough for the project; earlier seasons followed other qualifying and points rules that the tool would have to model separately. `data/raw/` keeps the full history, so the cut can be moved by changing `FIRST_SEASON` in `scripts/clean_data.py`.
 
 Each race result also records the driver's qualifying: the final qualifying position and the last session reached (Q1, Q2 or Q3), so the tool can compare where a driver qualified, started and finished. Jolpica has no qualifying lap times. `data/README.md` explains the two columns.
+
+The tool reads nine tidy tables in `data/cleaned/`, one per thing in the domain: `driver.csv`, `team.csv`, `circuit.csv`, `race.csv`, `result.csv` (one row per driver in each race or sprint), and the driver and team standings after each race and at the end of each season (`driver_standing_by_race.csv`, `driver_standing_by_season.csv`, `team_standing_by_race.csv`, `team_standing_by_season.csv`). The tables keep Jolpica's ids unchanged and link by `driver_id`, `team_id`, `circuit_id` and `race_id`; `data/README.md` has a column guide for every file.
 
 | Resource | Link |
 | --- | --- |

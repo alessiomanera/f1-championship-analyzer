@@ -6,17 +6,19 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
-- `qualifying_position` and `qualifying_stage` on every race result in `merged_session_info.csv`: the final qualifying position and the last session reached (Q1, Q2 or Q3), with tests against the official classification of Abu Dhabi 2021 and Bahrain 2024 (#35).
+- The team's first cleaning notebook, kept as a record and not run: `tools/csv_Cleaner_notebook.html` (#39).
+- `qualifying_position` and `qualifying_stage` on every race result (`result.csv` since #37): the final qualifying position and the last session reached (Q1, Q2 or Q3), with tests against the official classification of Abu Dhabi 2021 and Bahrain 2024 (#35).
 - Tests that no cleaned table holds a season before 2006 and that sessions, results, standings, drivers, teams and circuits all belong to a kept season (#34).
-- `driver_id` and `team_id` on every race and sprint result in `session_entry.csv` and `merged_session_info.csv`, so results link to their driver and team (#31).
+- `driver_id` and `team_id` on every race and sprint result (`result.csv` since #37), so results link to their driver and team (#31).
 - Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).
 - Root `main.py` entry point calling `f1_championship_analyzer.cli.main()` so `python main.py -h` runs the CLI (#18).
 - `pycodestyle` dev dependency and CI check across `main.py`, `src/` and `tests/` (#18).
 
 ### Changed
 
+- `data/cleaned/` is now nine tidy tables with whole-word column names and a column guide in `data/README.md`: `driver`, `team`, `circuit`, `race`, `result`, and the driver and team standings after each race and at the end of each season. They replace the 14 previous files, keep Jolpica's ids unchanged, add the driver code, the circuit latitude, each result's car number and its fastest lap rank, and keep only races with results and the drivers, teams and circuits they use; the qualifying columns from #35 move to `result.csv`. Tests check every id against `data/raw/`, the column guide against the files, and the race count and both champions of every season from 2006 to 2025 against formula1.com (#37).
 - `data/cleaned/` keeps only the seasons from 2006 on (`FIRST_SEASON` in `scripts/clean_data.py`), the start of the Q1, Q2, Q3 qualifying format; drivers, teams and circuits are kept when a kept season uses them, and team standings follow the kept sessions. `README.md` and `data/README.md` explain the cut (#34).
-- `data/README.md` records the sources of the hand-made files in `data/manual/` and explains how finish status works (`session_entry_detail`, `session_entry_is_classified`); `README.md` lists the Jolpica tables we keep (#31).
+- `data/README.md` records the sources of the hand-made files in `data/manual/` and explains how finish status works (`status` and `is_classified` since #37); `README.md` lists the Jolpica tables we keep (#31).
 - Expanded `data/README.md` with the `data/` directory layout, cleaning and join rules from `scripts/clean_data.py`, and table guide (#29), and synced `README.md`, `ROADMAP.md` and `CONTRIBUTING.md` after `v0.1.0`.
 - Aligned `ruff` to PEP 8's 79-character line limit (`line-length = 79` in `pyproject.toml`), reformatted the package and tests, added the English-only rule to `AGENTS.md`, and documented entry points and the Task 2 `argparse` checklist in `CONTRIBUTING.md`, `README.md` and `ROADMAP.md` (#18).
 - Package and Google Doc rules (`AGENTS.md`, `CONTRIBUTING.md`): allow members to add third-party packages via `uv add --dev` (scripts/tests) or `uv add` (runtime) while keeping core `csv`/`argparse` stdlib-first, document `uv sync --locked`, and update the Google Doc tab list (`STEPS TO FOLLOW`).
@@ -25,11 +27,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- Driver standings no longer leave out drivers who had not yet finished a race: 9 standings after 2026 races were missing, such as Piastri after round 1 (#37).
 - `data/cleaned/` is rebuilt from the raw Jolpica tables by `scripts/clean_data.py` instead of being edited by hand; the raw tables moved to `data/raw/` and the hand-made `country_codes.csv` and the missing birth dates (`driver_birthdates.csv`) live in `data/manual/` (#26).
-- Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
+- Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (whole-word names since #37) (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
 - Cleaned CSV files are UTF-8 without a byte order mark, so `encoding="utf-8"` reads the first column name correctly, and numbers keep Jolpica's format (`3`, not `3.0`) (#26).
-- `merged_driver_championship_info.csv` joins each standing with that driver's own result; before, every driver in a session got the first result of that session (#26).
-- `session_entry_time` keeps Jolpica's real times only: estimated times for lapped and retired drivers and the rounding to tenths are gone (#26).
+- `merged_driver_championship_info.csv` (removed in #37) joins each standing with that driver's own result; before, every driver in a session got the first result of that session (#26).
+- `session_entry_time` (`finish_time` since #37) keeps Jolpica's real times only: estimated times for lapped and retired drivers and the rounding to tenths are gone (#26).
 - The SHA-256 checksum of `formula_one_session.csv` in `data/README.md` had lost one character; it matches the file again (#31).
 - Moved `require-testing-base` to `.github/workflows/main-pr-guard.yml` so pull requests into `testing` no longer show it as skipped (#29).
 

@@ -1,40 +1,40 @@
-circuit_name,circuit_locality,circuit_altitude,circuit_longitude,circuit_country,circuit_country_code,circuit_id
-Silverstone Circuit,Silverstone,153,-1.01694,UK,GBR,1
-Circuit de Monaco,Monte Carlo,7,7.42056,Monaco,MCO,2
-Indianapolis Motor Speedway,Indianapolis,223,-86.2347,USA,USA,3
-Circuit de Spa-Francorchamps,Spa,401,5.97139,Belgium,BEL,5
-Autodromo Nazionale di Monza,Monza,162,9.28111,Italy,ITA,7
-Nürburgring,Nürburg,578,6.9475,Germany,DEU,8
-Circuit Park Zandvoort,Zandvoort,6,4.54092,Netherlands,NLD,11
-Autódromo Hermanos Rodríguez,Mexico City,2227,-99.0907,Mexico,MEX,23
-Hockenheimring,Hockenheim,103,8.56583,Germany,DEU,33
-Red Bull Ring,Spielberg,678,14.7647,Austria,AUT,34
-Circuit Paul Ricard,Le Castellet,432,5.79167,France,FRA,35
-Autódromo José Carlos Pace,São Paulo,785,-46.6997,Brazil,BRA,37
-Fuji Speedway,Oyama,583,138.927,Japan,JPN,42
-Circuit Gilles Villeneuve,Montreal,13,-73.5228,Canada,CAN,44
-Autodromo Enzo e Dino Ferrari,Imola,37,11.7167,Italy,ITA,45
-Hungaroring,Budapest,264,19.2486,Hungary,HUN,52
-Suzuka Circuit,Suzuka,45,136.541,Japan,JPN,53
-Circuit de Nevers Magny-Cours,Magny Cours,228,3.16361,France,FRA,55
-Circuit de Barcelona-Catalunya,Barcelona,109,2.26111,Spain,ESP,56
-Albert Park Grand Prix Circuit,Melbourne,10,144.968,Australia,AUS,59
-Sepang International Circuit,Kuala Lumpur,18,101.738,Malaysia,MYS,60
-Bahrain International Circuit,Sakhir,7,50.5106,Bahrain,BHR,61
-Shanghai International Circuit,Shanghai,5,121.22,China,CHN,62
-Istanbul Park,Istanbul,130,29.405,Turkey,TUR,63
-Valencia Street Circuit,Valencia,4,-0.331667,Spain,ESP,64
-Marina Bay Street Circuit,Marina Bay,18,103.864,Singapore,SGP,65
-Yas Marina Circuit,Abu Dhabi,3,54.6031,UAE,ARE,66
-Korean International Circuit,Yeongam County,0,126.417,Korea,KOR,67
-Buddh International Circuit,Uttar Pradesh,194,77.5331,India,IND,68
-Circuit of the Americas,Austin,161,-97.6411,USA,USA,69
-Sochi Autodrom,Sochi,2,39.9578,Russia,RUS,70
-Baku City Circuit,Baku,-7,49.8533,Azerbaijan,AZE,71
-Autodromo Internazionale del Mugello,Mugello,255,11.3719,Italy,ITA,72
-Autódromo Internacional do Algarve,Portimão,108,-8.6267,Portugal,PRT,73
-Lusail International Circuit,Lusail,12,51.4542,Qatar,QAT,74
-Jeddah Corniche Circuit,Jeddah,15,39.1044,Saudi Arabia,SAU,75
-Miami International Autodrome,Miami,0,-80.2389,USA,USA,76
-Las Vegas Strip Street Circuit,Las Vegas,642,-115.173,USA,USA,77
-Madring,Madrid,697,-3.61528,Spain,ESP,79
+circuit_id,name,locality,country,country_code,latitude,longitude,altitude_m
+1,Silverstone Circuit,Silverstone,UK,GBR,52.0786,-1.01694,153
+2,Circuit de Monaco,Monte Carlo,Monaco,MCO,43.7347,7.42056,7
+3,Indianapolis Motor Speedway,Indianapolis,USA,USA,39.795,-86.2347,223
+5,Circuit de Spa-Francorchamps,Spa,Belgium,BEL,50.4372,5.97139,401
+7,Autodromo Nazionale di Monza,Monza,Italy,ITA,45.6156,9.28111,162
+8,Nürburgring,Nürburg,Germany,DEU,50.3356,6.9475,578
+11,Circuit Park Zandvoort,Zandvoort,Netherlands,NLD,52.3888,4.54092,6
+23,Autódromo Hermanos Rodríguez,Mexico City,Mexico,MEX,19.4042,-99.0907,2227
+33,Hockenheimring,Hockenheim,Germany,DEU,49.3278,8.56583,103
+34,Red Bull Ring,Spielberg,Austria,AUT,47.2197,14.7647,678
+35,Circuit Paul Ricard,Le Castellet,France,FRA,43.2506,5.79167,432
+37,Autódromo José Carlos Pace,São Paulo,Brazil,BRA,-23.7036,-46.6997,785
+42,Fuji Speedway,Oyama,Japan,JPN,35.3717,138.927,583
+44,Circuit Gilles Villeneuve,Montreal,Canada,CAN,45.5,-73.5228,13
+45,Autodromo Enzo e Dino Ferrari,Imola,Italy,ITA,44.3439,11.7167,37
+52,Hungaroring,Budapest,Hungary,HUN,47.5789,19.2486,264
+53,Suzuka Circuit,Suzuka,Japan,JPN,34.8431,136.541,45
+55,Circuit de Nevers Magny-Cours,Magny Cours,France,FRA,46.8642,3.16361,228
+56,Circuit de Barcelona-Catalunya,Barcelona,Spain,ESP,41.57,2.26111,109
+59,Albert Park Grand Prix Circuit,Melbourne,Australia,AUS,-37.8497,144.968,10
+60,Sepang International Circuit,Kuala Lumpur,Malaysia,MYS,2.76083,101.738,18
+61,Bahrain International Circuit,Sakhir,Bahrain,BHR,26.0325,50.5106,7
+62,Shanghai International Circuit,Shanghai,China,CHN,31.3389,121.22,5
+63,Istanbul Park,Istanbul,Turkey,TUR,40.9517,29.405,130
+64,Valencia Street Circuit,Valencia,Spain,ESP,39.4589,-0.331667,4
+65,Marina Bay Street Circuit,Marina Bay,Singapore,SGP,1.2914,103.864,18
+66,Yas Marina Circuit,Abu Dhabi,UAE,ARE,24.4672,54.6031,3
+67,Korean International Circuit,Yeongam County,Korea,KOR,34.7333,126.417,0
+68,Buddh International Circuit,Uttar Pradesh,India,IND,28.3487,77.5331,194
+69,Circuit of the Americas,Austin,USA,USA,30.1328,-97.6411,161
+70,Sochi Autodrom,Sochi,Russia,RUS,43.4057,39.9578,2
+71,Baku City Circuit,Baku,Azerbaijan,AZE,40.3725,49.8533,-7
+72,Autodromo Internazionale del Mugello,Mugello,Italy,ITA,43.9975,11.3719,255
+73,Autódromo Internacional do Algarve,Portimão,Portugal,PRT,37.227,-8.6267,108
+74,Lusail International Circuit,Lusail,Qatar,QAT,25.49,51.4542,12
+75,Jeddah Corniche Circuit,Jeddah,Saudi Arabia,SAU,21.6319,39.1044,15
+76,Miami International Autodrome,Miami,USA,USA,25.9581,-80.2389,0
+77,Las Vegas Strip Street Circuit,Las Vegas,USA,USA,36.1147,-115.173,642
+79,Madring,Madrid,Spain,ESP,40.46528,-3.61528,697

@@ -1,34 +1,34 @@
-team_name,team_nationality,team_country_code,team_id
-Alfa Romeo,Swiss,CHE,1
-Ferrari,Italian,ITA,6
-Mercedes,German,DEU,48
-Aston Martin,British,GBR,64
-Honda,Japanese,JPN,98
-McLaren,British,GBR,117
-Williams,British,GBR,141
-Renault,French,FRA,152
-Sauber,Swiss,CHE,182
-Toyota,Japanese,JPN,190
-Red Bull,Austrian,AUT,191
-BMW Sauber,German,DEU,192
-Super Aguri,Japanese,JPN,193
-MF1,Russian,RUS,194
-Toro Rosso,Italian,ITA,195
-Spyker MF1,Dutch,NLD,196
-Spyker,Dutch,NLD,197
-Force India,Indian,IND,198
-Brawn,British,GBR,199
-HRT,Spanish,ESP,200
-Virgin,British,GBR,201
-Lotus,Malaysian,MYS,202
-Caterham,Malaysian,MYS,203
-Lotus F1,British,GBR,204
-Marussia,Russian,RUS,205
-Manor Marussia,British,GBR,206
-Haas F1 Team,American,USA,207
-Racing Point,British,GBR,208
-AlphaTauri,Italian,ITA,209
-Alpine F1 Team,French,FRA,210
-RB F1 Team,Italian,ITA,211
-Audi,German,DEU,215
-Cadillac F1 Team,American,USA,216
+team_id,name,nationality,country_code
+1,Alfa Romeo,Swiss,CHE
+6,Ferrari,Italian,ITA
+48,Mercedes,German,DEU
+64,Aston Martin,British,GBR
+98,Honda,Japanese,JPN
+117,McLaren,British,GBR
+141,Williams,British,GBR
+152,Renault,French,FRA
+182,Sauber,Swiss,CHE
+190,Toyota,Japanese,JPN
+191,Red Bull,Austrian,AUT
+192,BMW Sauber,German,DEU
+193,Super Aguri,Japanese,JPN
+194,MF1,Russian,RUS
+195,Toro Rosso,Italian,ITA
+196,Spyker MF1,Dutch,NLD
+197,Spyker,Dutch,NLD
+198,Force India,Indian,IND
+199,Brawn,British,GBR
+200,HRT,Spanish,ESP
+201,Virgin,British,GBR
+202,Lotus,Malaysian,MYS
+203,Caterham,Malaysian,MYS
+204,Lotus F1,British,GBR
+205,Marussia,Russian,RUS
+206,Manor Marussia,British,GBR
+207,Haas F1 Team,American,USA
+208,Racing Point,British,GBR
+209,AlphaTauri,Italian,ITA
+210,Alpine F1 Team,French,FRA
+211,RB F1 Team,Italian,ITA
+215,Audi,German,DEU
+216,Cadillac F1 Team,American,USA

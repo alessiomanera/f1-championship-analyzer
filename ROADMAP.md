@@ -25,6 +25,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Rebuild `data/cleaned/` from `data/raw/` and `data/manual/` with `scripts/clean_data.py` (#26)
 - [x] Record the sources of the hand-made files in `data/manual/` (#31)
 - [x] Add `driver_id` and `team_id` to every race and sprint result (`session_entry.csv`, `merged_session_info.csv`)
+- [x] Readable cleaned data: nine tidy tables with Jolpica's ids and a column guide in `data/README.md` (#37)
 
 ## Requirement 2: package structure
 
@@ -40,7 +41,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 ## Requirement 4: object-oriented design
 
 - [ ] Domain classes: driver, constructor, circuit, race, result, standings
-- [ ] Standings summed from Jolpica's points per result (race and sprint), checked against the official standings in `driver_championship.csv` and `team_championship.csv`, with the countback tie-break
+- [ ] Standings summed from Jolpica's points per result (race and sprint), checked against the official standings in `driver_standing_by_race.csv` and `team_standing_by_race.csv`, with the countback tie-break
 - Scoring rules per era (`pointsystem`, `championshipsystem` in `data/raw/`, needed for seasons that counted only the best results) are left out for now: summed points already match the official driver standings for every season from 1991, and differ in 26 seasons between 1950 and 1990. Revisit if standings must match before 1991.
 
 ## Requirement 5: tests
