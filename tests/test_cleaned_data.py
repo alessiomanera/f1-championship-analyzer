@@ -63,6 +63,7 @@ COLUMNS = {
         "points",
         "laps",
         "finish_time",
+        "fastest_lap_rank",
         "status",
         "is_classified",
         "qualifying_position",
@@ -103,11 +104,13 @@ COLUMNS = {
 }
 # The only columns that may hold an empty cell: no permanent number
 # before 2014, no sprint at most races, no finish time for most
-# retirements, no qualifying on sprint rows or for a missed session.
+# retirements, no fastest lap rank without a timed lap or in the 2021
+# to 2023 sprints, no qualifying on sprint rows or for a missed session.
 OPTIONAL_COLUMNS = {
     "permanent_number",
     "sprint_laps",
     "finish_time",
+    "fastest_lap_rank",
     "qualifying_position",
     "qualifying_stage",
 }
@@ -245,6 +248,9 @@ QUALIFYING_ORDER = {
     ],
 }
 QUALIFYING_STAGES = {"Q1", "Q2", "Q3"}
+# The 2021 Belgian Grand Prix ran only behind the safety car, so it had
+# no fastest lap.
+RACES_WITHOUT_FASTEST_LAP = {"1047"}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -477,6 +483,9 @@ def test_results_match_raw_session_entry_ids() -> None:
             round_entry["car_number"],
             raw["position"],
             raw["points"],
+            # Jolpica writes 0 for "no timed lap"; the cleaned file
+            # leaves the cell empty, as for any missing value.
+            "" if raw["fastest_lap_rank"] == "0" else raw["fastest_lap_rank"],
         )
         actual = (
             row["race_id"],
@@ -486,6 +495,7 @@ def test_results_match_raw_session_entry_ids() -> None:
             row["car_number"],
             row["position"],
             row["points"],
+            row["fastest_lap_rank"],
         )
         if actual != expected:
             wrong.append(row["result_id"])
@@ -633,6 +643,31 @@ def test_qualifying_matches_official_classification(
         stage = "Q3" if position <= 10 else "Q2" if position <= 15 else "Q1"
         expected[driver_id] = (str(position), stage)
     assert actual == expected
+
+
+def test_every_race_has_one_fastest_lap() -> None:
+    """Each race has exactly one result with ``fastest_lap_rank`` 1.
+
+    Sprints have at most one: Jolpica has no fastest lap ranks for the
+    2021 to 2023 sprints. No rank is ``0``, which would sort first.
+    """
+    fastest: dict[tuple[str, str], int] = {}
+    for row in read_cleaned("result.csv"):
+        key = (row["race_id"], row["session"])
+        fastest[key] = fastest.get(key, 0) + (row["fastest_lap_rank"] == "1")
+    wrong = [
+        key
+        for key, count in fastest.items()
+        if count > 1
+        or (
+            count == 0
+            and key[1] == "race"
+            and key[0] not in RACES_WITHOUT_FASTEST_LAP
+        )
+    ]
+    assert not wrong, f"{len(wrong)} sessions, first: {wrong[:5]}"
+    ranks = {row["fastest_lap_rank"] for row in read_cleaned("result.csv")}
+    assert "0" not in ranks
 
 
 def test_sprint_rows_have_no_qualifying() -> None:
