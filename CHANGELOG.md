@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 
 - The team's first cleaning notebook, kept as a record and not run: `tools/csv_Cleaner_notebook.html` (#39).
