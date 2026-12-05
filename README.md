@@ -73,6 +73,8 @@ The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `dat
 
 Each race result also records the driver's qualifying: the final qualifying position and the last session reached (Q1, Q2 or Q3), so the tool can compare where a driver qualified, started and finished. Jolpica has no qualifying lap times. `data/README.md` explains the two columns.
 
+The tool reads nine tidy tables in `data/cleaned/`, one per thing in the domain: `driver.csv`, `team.csv`, `circuit.csv`, `race.csv`, `result.csv` (one row per driver in each race or sprint), and the driver and team standings after each race and at the end of each season (`driver_standing_by_race.csv`, `driver_standing_by_season.csv`, `team_standing_by_race.csv`, `team_standing_by_season.csv`). The tables keep Jolpica's ids unchanged and link by `driver_id`, `team_id`, `circuit_id` and `race_id`; `data/README.md` has a column guide for every file.
+
 | Resource | Link |
 | --- | --- |
 | Project | <https://github.com/jolpica/jolpica-f1> |

@@ -15,6 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- `data/cleaned/` is now nine tidy tables with whole-word column names and a column guide in `data/README.md`: `driver`, `team`, `circuit`, `race`, `result`, and the driver and team standings after each race and at the end of each season. They replace the 14 previous files, keep Jolpica's ids unchanged, add the driver code, the circuit latitude and each result's car number, and keep only races with results and the drivers, teams and circuits they use; the qualifying columns from #35 move to `result.csv`. Tests check every id against `data/raw/`, the column guide against the files, and the race count and both champions of every season from 2006 to 2025 against formula1.com (#37).
 - `data/cleaned/` keeps only the seasons from 2006 on (`FIRST_SEASON` in `scripts/clean_data.py`), the start of the Q1, Q2, Q3 qualifying format; drivers, teams and circuits are kept when a kept season uses them, and team standings follow the kept sessions. `README.md` and `data/README.md` explain the cut (#34).
 - `data/README.md` records the sources of the hand-made files in `data/manual/` and explains how finish status works (`session_entry_detail`, `session_entry_is_classified`); `README.md` lists the Jolpica tables we keep (#31).
 - Expanded `data/README.md` with the `data/` directory layout, cleaning and join rules from `scripts/clean_data.py`, and table guide (#29), and synced `README.md`, `ROADMAP.md` and `CONTRIBUTING.md` after `v0.1.0`.
@@ -25,6 +26,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- Driver standings no longer leave out drivers who had not yet finished a race: 9 standings after 2026 races were missing, such as Piastri after round 1 (#37).
 - `data/cleaned/` is rebuilt from the raw Jolpica tables by `scripts/clean_data.py` instead of being edited by hand; the raw tables moved to `data/raw/` and the hand-made `country_codes.csv` and the missing birth dates (`driver_birthdates.csv`) live in `data/manual/` (#26).
 - Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
 - Cleaned CSV files are UTF-8 without a byte order mark, so `encoding="utf-8"` reads the first column name correctly, and numbers keep Jolpica's format (`3`, not `3.0`) (#26).
