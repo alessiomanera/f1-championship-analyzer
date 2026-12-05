@@ -19,19 +19,34 @@ uv sync                 # installs Python 3.12, the package and the pinned tools
 uv run f1cli --help     # check that it works
 ```
 
-`uv` reads `.python-version` and `uv.lock`, so every laptop and CI use exactly the same Python, `pytest` and `ruff` versions. Open the folder in VS Code and accept the recommended extensions (GitHub Pull Requests, Python, Ruff).
+Once per laptop, let `git push` create the branch on GitHub the first time you push it (no `-u origin <branch>` needed):
+
+```bash
+git config --global push.autoSetupRemote true
+```
+
+`uv` reads `.python-version` and `uv.lock`, so every laptop and CI use exactly the same Python, `pytest`, `ruff` and `pycodestyle` versions. Open the folder in VS Code and accept the recommended extensions (GitHub Pull Requests, Python, Ruff).
 
 ## Checks before every pull request
 
+Run all four checks at once (works on Windows, macOS and Linux):
+
 ```bash
-uv run ruff check .          # PEP 8 and common errors
-uv run ruff format --check . # formatting (run without --check to fix it)
-uv run pytest                # tests
+uv run python scripts/check.py
 ```
 
-CI runs the same three checks on Windows, macOS and Linux for every pull request; a red check blocks the merge.
+Or run them individually:
 
-To add a package: `uv add <name>` (or `uv add --dev <name>` for a development tool), then commit both `pyproject.toml` and `uv.lock`. The core code stays standard library only (see [AGENTS.md](AGENTS.md)).
+```bash
+uv run ruff check .                             # lint, imports and naming
+uv run ruff format --check .                    # formatting (run without --check to fix it)
+uv run python -m pycodestyle main.py src tests  # PEP 8 style (79-char limit)
+uv run pytest                                   # tests
+```
+
+CI runs the same four checks on Windows, macOS and Linux for every pull request; a red check blocks the merge.
+
+To stay in sync after pulling or switching branches, run `uv sync --locked` (never use `pip` inside `.venv`). To add a package: `uv add --dev <name>` for scripts, data prep or tests, or `uv add <name>` only when `src/` imports it at runtime, then commit both `pyproject.toml` and `uv.lock` (see [AGENTS.md](AGENTS.md)).
 
 ## Branches
 
@@ -42,24 +57,25 @@ To add a package: `uv add <name>` (or `uv add --dev <name>` for a development to
 | `feature/<issue>-<short-name>` | One issue's work, e.g. `feature/4-csv-loader` | The member assigned to the issue |
 | `fix/<issue>-<short-name>` | A bug fix, e.g. `fix/9-null-lap-time` | The member assigned to the issue |
 | `docs/<issue>-<short-name>` | Documentation only | Anyone |
+| `chore/<issue>-<short-name>` | Tooling, CI or release preparation, e.g. `chore/33-prepare-v0.2.0` | The member assigned to the issue |
 
 `main` and `testing` are never deleted.
 
 ## Workflow for one issue
 
-1. Pick an issue on the project board, assign yourself and move it to **In Progress**.
+1. Pick an issue on the project board, assign yourself and move it to **In progress**.
 2. Start from an up-to-date `testing`:
    ```bash
    git switch testing
    git pull
    git switch -c feature/4-csv-loader
    ```
-3. Commit small steps (see the commit style below) and push your branch:
+3. Commit small steps (see the commit style below) and push your branch. Keep each pull request small enough to review in a few minutes: when an issue grows, split it into separate issues, each with its own branch and pull request, rather than sub-issues or one long pull request:
    ```bash
    git push -u origin feature/4-csv-loader
    ```
 4. Open a pull request with **base: `testing`** (GitHub suggests `main` by default: change it). Fill in the template and write `Refs #4`.
-5. Move the card to **In Review** and ask a teammate to review. Address the comments with new commits; a new push cancels earlier approvals, so the reviewer approves the final version.
+5. Move the card to **In review** and ask a teammate to review. Address the comments with new commits; a new push cancels earlier approvals, so the reviewer approves the final version.
 6. After at least one approval and green CI, the author clicks **Squash and merge** (the only merge method `testing` accepts). GitHub then deletes the branch on GitHub by itself. Move the issue to **Done** and close it by hand: GitHub closes issues automatically only for merges into `main`.
    Auto-merge is optional and off by default: **Enable auto-merge** on a pull request merges it by itself as soon as it has its approval and green CI.
 7. Clean up your laptop:
@@ -81,11 +97,11 @@ git merge testing
 
 ## Releases
 
-When `testing` holds a stable set of finished work (usually one or more course requirements), one member opens a pull request from `testing` into `main`:
+When `testing` holds a stable set of finished work (usually one or more course requirements), one member prepares the release in two pull requests. `testing` only accepts pull requests, so the version bump cannot be added to the `testing` into `main` pull request itself:
 
-1. In that pull request, rename the `CHANGELOG.md` section `Unreleased` to the new version and date, and set the same version in `pyproject.toml`.
-2. After approval and green CI, merge it with **Create a merge commit** (the only merge method `main` accepts). GitHub does not delete `testing` afterwards: the branch rules forbid deleting `main` and `testing`.
-3. Tag the merge commit on `main` (`git tag v0.1.0 && git push origin v0.1.0`).
+1. **Prepare it on `testing`:** open an issue "Prepare release vX.Y.0" and a branch `chore/<issue>-prepare-vX.Y.0` from `testing`. On it, set the new version in `pyproject.toml`, run `uv lock` (the lock file records the project's own version, so `uv sync --locked` fails in CI without it), and rename the `CHANGELOG.md` section `Unreleased` to `[X.Y.0] - <date>` above a new empty `Unreleased`. Commit `pyproject.toml`, `uv.lock` and `CHANGELOG.md`, open the pull request into `testing` and squash-merge it after review.
+2. **Release it:** open a pull request from `testing` into `main`. After approval and green CI, merge it with **Create a merge commit** (the only merge method `main` accepts). GitHub does not delete `testing` afterwards: the branch rules forbid deleting `main` and `testing`.
+3. **Tag it:** pull `main` and tag the merge commit with an annotated tag (`git tag -a v0.2.0 -m "Release v0.2.0"`, then `git push origin v0.2.0`). An annotated tag records who tagged and when; a lightweight tag shows the commit's author instead.
 
 Each release gets the next minor version: `v0.1.0`, `v0.2.0`, and so on, up to `v1.0.0` for the final submission.
 
@@ -104,7 +120,7 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`. Commits carry your ow
 
 ## Code style
 
-- PEP 8, with a docstring on every public module, class and function.
+- PEP 8 (max 79 characters per line, 72 for docstrings and comments), with a docstring on every public module, class and function.
 - Type hints on function signatures.
-- Core code uses only the Python standard library (see [AGENTS.md](AGENTS.md)).
+- Core code (`csv`, `argparse`) prefers the Python standard library; third-party packages are managed with `uv` (see [AGENTS.md](AGENTS.md)).
 - Every pull request that changes behaviour adds or updates tests and a line in `CHANGELOG.md`.

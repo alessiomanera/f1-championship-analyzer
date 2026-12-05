@@ -1,4 +1,4 @@
-# Formula 1 Championship and Telemetry Analyzer
+# Formula 1 Championship Analyzer
 
 A Python command-line tool that loads Formula 1 race history from local CSV files, models it with classes and answers questions about races, drivers, constructors and championship standings.
 
@@ -14,17 +14,17 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Foundation in place: repository, team workflow, project board, the package skeleton and the Jolpica-F1 dataset in `data/`. Next: the first release (`v0.1.0`) and the first features (CSV loading and the command line). Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.2.0` is live on `main`: the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the cleaned data. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` from the Jolpica dump, covering the seasons from 2006 on, with the driver and team of every race and sprint result, the qualifying position of race results and a column guide in `data/README.md`. Next, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 
 | # | Requirement | Status |
 | --- | --- | --- |
 | 1 | git and GitHub: issues, Kanban board, branches, pull requests | In progress |
-| 2 | Standard Python package structure | Skeleton done |
-| 3 | `csv` data loading and `argparse` CLI | Not started |
+| 2 | Standard Python package structure | Done |
+| 3 | `csv` data loading and `argparse` CLI | In progress (data ready, loader and commands next) |
 | 4 | Object-oriented design | Not started |
-| 5 | Tests | Not started |
+| 5 | Tests | In progress |
 
 ## Getting started
 
@@ -35,23 +35,46 @@ git clone https://github.com/alessiomanera/f1-championship-analyzer.git
 cd f1-championship-analyzer
 uv sync
 uv run f1cli --help
+uv run python main.py --help
 ```
 
-Run the checks with `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`.
+Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run python -m pycodestyle main.py src tests`).
 
 ## Project layout
 
 ```text
+main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
 tests/                          pytest tests
-data/                           CSV data (added with the data issues)
+data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
+scripts/check.py                runs lint, format, pycodestyle and pytest
+scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
+tools/                          the first cleaning notebook, kept as a record (not run)
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```
 
+### How the package and entry points fit together
+
+All three ways to launch the CLI call the same `main()` function in `src/f1_championship_analyzer/cli.py`:
+
+| File or command | Purpose | How it runs |
+| --- | --- | --- |
+| `src/f1_championship_analyzer/__init__.py` | Marks the folder as a Python package and exposes `__version__` from `pyproject.toml` | `import f1_championship_analyzer` |
+| `src/f1_championship_analyzer/cli.py` | Defines `build_parser()` and `main()` for all CLI subcommands and flags | Imported by all entry points |
+| `src/f1_championship_analyzer/__main__.py` | Standard Python hook for running an installed package as a module from any directory | `uv run python -m f1_championship_analyzer` |
+| `main.py` | Thin top-level script for running directly from the repository root | `uv run python main.py -h` |
+| `f1cli` (`[project.scripts]`) | Installed console command registered in `pyproject.toml` | `uv run f1cli -h` |
+
 ## Data
 
-The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950, with lap times and pit stops for recent seasons.
+The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950. We keep 14 of its tables (seasons, rounds, sessions, results, drivers, teams, circuits, standings and points systems); its lap times and pit stops are left out for now.
+
+The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `data/cleaned/`. 2006 introduced the three-part knockout qualifying (Q1, Q2, Q3) that Formula 1 still uses, and two decades of races are enough for the project; earlier seasons followed other qualifying and points rules that the tool would have to model separately. `data/raw/` keeps the full history, so the cut can be moved by changing `FIRST_SEASON` in `scripts/clean_data.py`.
+
+Each race result also records the driver's qualifying: the final qualifying position and the last session reached (Q1, Q2 or Q3), so the tool can compare where a driver qualified, started and finished. Jolpica has no qualifying lap times. `data/README.md` explains the two columns.
+
+The tool reads nine tidy tables in `data/cleaned/`, one per thing in the domain: `driver.csv`, `team.csv`, `circuit.csv`, `race.csv`, `result.csv` (one row per driver in each race or sprint), and the driver and team standings after each race and at the end of each season (`driver_standing_by_race.csv`, `driver_standing_by_season.csv`, `team_standing_by_race.csv`, `team_standing_by_season.csv`). The tables keep Jolpica's ids unchanged and link by `driver_id`, `team_id`, `circuit_id` and `race_id`; `data/README.md` has a column guide for every file.
 
 | Resource | Link |
 | --- | --- |
@@ -61,7 +84,7 @@ The tool will read relational CSV files stored in `data/`, so it runs fully offl
 | Database schema | <https://dbdocs.io/jolpica/jolpica-f1> |
 | Terms of use and licence | <https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md> |
 
-The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and free for non-commercial use. The files used, their checksums, the download date, how the tables connect and how values are written are documented in [data/README.md](data/README.md).
+The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and free for non-commercial use. The source, download date, licence and checksums are documented in [data/README.md](data/README.md).
 
 ## Contributing
 

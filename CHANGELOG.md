@@ -4,12 +4,45 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- The team's first cleaning notebook, kept as a record and not run: `tools/csv_Cleaner_notebook.html` (#39).
+- `qualifying_position` and `qualifying_stage` on every race result (`result.csv` since #37): the final qualifying position and the last session reached (Q1, Q2 or Q3), with tests against the official classification of Abu Dhabi 2021 and Bahrain 2024 (#35).
+- Tests that no cleaned table holds a season before 2006 and that sessions, results, standings, drivers, teams and circuits all belong to a kept season (#34).
+- `driver_id` and `team_id` on every race and sprint result (`result.csv` since #37), so results link to their driver and team (#31).
+- Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).
+- Root `main.py` entry point calling `f1_championship_analyzer.cli.main()` so `python main.py -h` runs the CLI (#18).
+- `pycodestyle` dev dependency and CI check across `main.py`, `src/` and `tests/` (#18).
+- First cleaned tables in `data/cleaned/`, with readable column names and the driver, team and session tables merged, and `pandas` as a dev dependency to prepare them (#20).
+- `require-testing-base` check: pull requests into `main` must come from `testing` (#27).
+
 ### Changed
 
-- Merge rules enforced by GitHub (#16): `testing` accepts only squash merges and `main` only merge commits; merged branches are deleted from GitHub automatically. `CONTRIBUTING.md` explains the local clean-up after a squash merge and the optional auto-merge.
-- `AGENTS.md` (#16): new "Coding assistants" rules (assistants explain, members type every command and write their own code); the project status section is replaced by a "Where things live" list pointing to `CONTRIBUTING.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md` and the project board.
+- Project name shortened to Formula 1 Championship Analyzer in `README.md`, `AGENTS.md` and the package docstring: the data has no lap or pit-stop timing (#33).
+- `CONTRIBUTING.md` (#33): releases in two pull requests (a preparation pull request into `testing`, then `testing` into `main`), `chore/` branches, the one-time `push.autoSetupRemote` setup and small pull requests; `AGENTS.md`: the assignee of an issue owns its module and `scripts/check.py` runs before every pull request.
+- `data/cleaned/` is now nine tidy tables with whole-word column names and a column guide in `data/README.md`: `driver`, `team`, `circuit`, `race`, `result`, and the driver and team standings after each race and at the end of each season. They replace the 14 previous files, keep Jolpica's ids unchanged, add the driver code, the circuit latitude, each result's car number and its fastest lap rank, and keep only races with results and the drivers, teams and circuits they use; the qualifying columns from #35 move to `result.csv`. Tests check every id against `data/raw/`, the column guide against the files, and the race count and both champions of every season from 2006 to 2025 against formula1.com (#37).
+- `data/cleaned/` keeps only the seasons from 2006 on (`FIRST_SEASON` in `scripts/clean_data.py`), the start of the Q1, Q2, Q3 qualifying format; drivers, teams and circuits are kept when a kept season uses them, and team standings follow the kept sessions. `README.md` and `data/README.md` explain the cut (#34).
+- `data/README.md` records the sources of the hand-made files in `data/manual/` and explains how finish status works (`status` and `is_classified` since #37); `README.md` lists the Jolpica tables we keep (#31).
+- Expanded `data/README.md` with the `data/` directory layout, cleaning and join rules from `scripts/clean_data.py`, and table guide (#29), and synced `README.md`, `ROADMAP.md` and `CONTRIBUTING.md` after `v0.1.0`.
+- Aligned `ruff` to PEP 8's 79-character line limit (`line-length = 79` in `pyproject.toml`), reformatted the package and tests, added the English-only rule to `AGENTS.md`, and documented entry points and the Task 2 `argparse` checklist in `CONTRIBUTING.md`, `README.md` and `ROADMAP.md` (#18).
+- Package and Google Doc rules (`AGENTS.md`, `CONTRIBUTING.md`): allow members to add third-party packages via `uv add --dev` (scripts/tests) or `uv add` (runtime) while keeping core `csv`/`argparse` stdlib-first, document `uv sync --locked`, and update the Google Doc tab list (`STEPS TO FOLLOW`) (#21).
 
-## [0.1.0] - 2026-11-20
+### Fixed
+
+- `data/README.md` now describes `status` and `finish_time` from 2023, when Jolpica writes `Lapped` without the number of laps, often `Retired` without a reason, and a time for lapped and retired drivers; tests guard both columns and check that no cell holds a placeholder such as `NA` or `None` (#37).
+- Every `finish_time` in `result.csv` is now `HH:MM:SS.sss`: 603 times had fewer decimals because Jolpica drops trailing zeros, so `scripts/clean_data.py` pads them with zeros; a test checks the format and that only zeros were added (#37).
+- Driver standings no longer leave out drivers who had not yet finished a race: 9 standings after 2026 races were missing, such as Piastri after round 1 (#37).
+- `data/cleaned/` is rebuilt from the raw Jolpica tables by `scripts/clean_data.py` instead of being edited by hand; the raw tables moved to `data/raw/` and the hand-made `country_codes.csv` and the missing birth dates (`driver_birthdates.csv`) live in `data/manual/` (#26).
+- Consistent names in `data/cleaned/`: lowercase file names after the Jolpica table (`Drivers_cleaned.csv` is now `driver.csv`) and `<table>_<field>` columns (whole-word names since #37) (`drivers_forename` is now `driver_forename`, `team_members_N_S_ID` is now `team_members`) (#26).
+- Cleaned CSV files are UTF-8 without a byte order mark, so `encoding="utf-8"` reads the first column name correctly, and numbers keep Jolpica's format (`3`, not `3.0`) (#26).
+- `merged_driver_championship_info.csv` (removed in #37) joins each standing with that driver's own result; before, every driver in a session got the first result of that session (#26).
+- `session_entry_time` (`finish_time` since #37) keeps Jolpica's real times only: estimated times for lapped and retired drivers and the rounding to tenths are gone (#26).
+- The SHA-256 checksum of `formula_one_session.csv` in `data/README.md` had lost one character; it matches the file again (#31).
+- Moved `require-testing-base` to `.github/workflows/main-pr-guard.yml` so pull requests into `testing` no longer show it as skipped (#29).
+
+## [0.1.0] - 2026-11-26
 
 ### Added
 
@@ -23,3 +56,5 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Shared tooling: Python 3.12 pinned in `.python-version`, `uv` with a committed `uv.lock`, exact versions of `pytest` and `ruff` (PEP 8 checks and formatting).
 - CI workflow running lint, formatting and tests on Windows, macOS and Linux for every pull request.
 - Shared VS Code settings and recommended extensions in `.vscode/`.
+- Merge rules enforced by GitHub (#16): `testing` accepts only squash merges and `main` only merge commits; merged branches are deleted from GitHub automatically. `CONTRIBUTING.md` explains the local clean-up after a squash merge and the optional auto-merge.
+- `AGENTS.md` (#16): "Coding assistants" rules (assistants explain, members type every command and write their own code) and a "Where things live" list pointing to `CONTRIBUTING.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md` and the project board.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "f1-championship-analyzer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Command-line tool that loads Formula 1 race history from CSV files and analyses championships."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -32,7 +32,7 @@ testpaths = ["tests"]
 addopts = "-ra"
 
 [tool.ruff]
-line-length = 99
+line-length = 79
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -41,6 +41,8 @@ select = ["E", "W", "F", "I", "N"]
 
 [dependency-groups]
 dev = [
+    "pandas>=3.1.1",
+    "pycodestyle>=2.15.0",
     "pytest==9.2.0",
     "ruff==0.17.6",
 ]
