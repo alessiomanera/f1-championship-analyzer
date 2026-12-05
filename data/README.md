@@ -62,7 +62,7 @@ The script uses only Python's standard library (`csv`, `pathlib`, `collections.a
 
 - **Encoding and line endings:** plain UTF-8 without a byte order mark (BOM) and `\n` line endings, so any loader opens files cleanly with `open(path, encoding="utf-8", newline="")`.
 - **Names:** lowercase `snake_case` file and column names in whole words, with no table prefix on ordinary columns (`first_name` in `driver.csv`). Every file starts with its own key, and a key keeps the same name in every file. Booleans start with `is_` or `has_`; units are in the name when not obvious (`altitude_m`).
-- **Values:** Jolpica's strings are copied verbatim (`3`, never `3.0`); only its codes become words (`R` and `SR` become `race` and `sprint`, `t` and `f` become `true` and `false`). Dates are `YYYY-MM-DD`. An empty cell means there is no value, and only the columns marked "may be empty" below have empty cells. Rows keep the order of the raw table they come from.
+- **Values:** Jolpica's strings are copied verbatim (`3`, never `3.0`); only its codes become words (`R` and `SR` become `race` and `sprint`, `t` and `f` become `true` and `false`), and a fastest lap rank of `0` (no timed lap) becomes an empty cell. Dates are `YYYY-MM-DD`. An empty cell means there is no value, and only the columns marked "may be empty" below have empty cells. Rows keep the order of the raw table they come from.
 - **Ids:** every id is Jolpica's id, unchanged, so the tables link to each other and to `data/raw/` by the same values. The tests check that each id points to an existing row, that each key is unique, and that each row matches the raw row with the same id.
 - **Official results:** for every season from 2006 to 2025 the number of races and both champions match formula1.com.
 - **Column guide:** the tables below list exactly the columns of each file, in order; a test fails if a column is added, removed or renamed without updating this guide.
@@ -157,6 +157,7 @@ One row per driver in one race or sprint. Teammates are the drivers with the sam
 | `points` | decimal | `25` | points scored (`12.5` for half points) |
 | `laps` | integer | `71` | laps completed |
 | `finish_time` | text | `01:24:22.798` | total race time as `HH:MM:SS.sss`; may be empty: filled for drivers who finished on the lead lap, empty for lapped drivers and for most who stopped |
+| `fastest_lap_rank` | integer | `5` | rank of the driver's fastest lap in this race or sprint; `1` is the fastest lap of the session, which scored a bonus point from 2019 to 2024 (already included in `points`); may be empty: empty for drivers without a timed lap (Jolpica writes `0` from 2011, which would sort first, so it becomes an empty cell), for every driver at the 2021 Belgian Grand Prix (run only behind the safety car) and for the 2021 to 2023 sprints |
 | `status` | text | `Finished` | `Finished`, a lap deficit (`+1 Lap`) or the reason for stopping (rule 4) |
 | `is_classified` | boolean | `true` | whether the result was classified (rule 4) |
 | `qualifying_position` | integer | `3` | final qualifying position; may be empty: see rule 5 |

@@ -11,7 +11,8 @@ Every output file is plain UTF-8 without a byte order mark (BOM) and
 uses ``\\n`` line endings, so any loader can open it with
 ``open(path, encoding="utf-8", newline="")``. Values are copied as
 text exactly as Jolpica wrote them (``3``, never ``3.0``); only
-Jolpica's codes become words (``R`` is ``race``, ``t`` is ``true``).
+Jolpica's codes become words (``R`` is ``race``, ``t`` is ``true``),
+and a fastest lap rank of ``0`` (no timed lap) becomes an empty cell.
 An empty cell means there is no value. Ids are Jolpica's ids,
 unchanged, so every table links to the others and to ``data/raw/``
 by the same ids. Rows keep the order of the raw table they come from.
@@ -100,6 +101,7 @@ COLUMNS = {
         "points",
         "laps",
         "finish_time",
+        "fastest_lap_rank",
         "status",
         "is_classified",
         "qualifying_position",
@@ -277,6 +279,12 @@ def load_results(sessions: dict[str, Row]) -> list[Row]:
             "points": raw["points"],
             "laps": raw["laps_completed"],
             "finish_time": raw["time"],
+            # Jolpica writes 0 when the driver set no timed lap.
+            "fastest_lap_rank": (
+                ""
+                if raw["fastest_lap_rank"] == "0"
+                else raw["fastest_lap_rank"]
+            ),
             "status": raw["detail"],
             "is_classified": BOOLEANS[raw["is_classified"]],
             **NO_QUALIFYING,
