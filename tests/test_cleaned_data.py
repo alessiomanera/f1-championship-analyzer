@@ -262,6 +262,7 @@ LAP_DEFICIT = re.compile(r"\+\d+ Laps?")
 # disqualified after the flag, and Jolpica's 2011 Malaysian and 2015
 # Belgian Grand Prix rows.
 TIMED_BEFORE_2023 = {"27808", "31959", "33848", "38025"}
+FINISH_TIME = re.compile(r"\d{2}:\d{2}:\d{2}\.\d{3}")
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -735,6 +736,26 @@ def test_finish_time_follows_the_status() -> None:
             and row["result_id"] not in TIMED_BEFORE_2023
         )
     ]
+    assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
+
+
+def test_finish_time_has_three_decimals() -> None:
+    """Every time is ``HH:MM:SS.sss`` and equals Jolpica's time.
+
+    Jolpica drops trailing zeros (``01:30:50.16``), so only zeros may
+    be added to its value.
+    """
+    entries = raw_by_id("sessionentry")
+    bad = []
+    for row in read_cleaned("result.csv"):
+        time = row["finish_time"]
+        raw_time = entries[row["result_id"]]["time"]
+        # What the cleaning added to Jolpica's value: only "." and "0".
+        added = time.removeprefix(raw_time)
+        if time and (
+            not FINISH_TIME.fullmatch(time) or set(added) - {".", "0"}
+        ):
+            bad.append((row["result_id"], time))
     assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
 
 
