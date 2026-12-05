@@ -2,6 +2,13 @@
 
 Every task and idea for the project, grouped by course requirement. Day-to-day status lives on the GitHub project board; this file is the overview.
 
+## Releases
+
+- **v0.1.0** (26 Nov 2026): repository, team workflow, package skeleton, Jolpica data.
+- **v0.2.0**: cleaned data complete. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` for the seasons from 2006 on; every race and sprint result links to its driver and team, and race results carry the qualifying position, so the classes can be built on it.
+- **Next, v0.3.0**: the CSV loader with the `csv` module and the first domain classes.
+- **Later, up to v1.0.0**: standings, driver statistics and CLI commands, each with its tests.
+
 ## Requirement 1: git and GitHub
 
 - [x] Public repository with GPL-3.0 licence and Python `.gitignore`
@@ -19,12 +26,14 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 ## Data source (issues #1 and #3)
 
 - [x] Compare candidate sources and choose one: Jolpica-F1 CSV dump (<https://github.com/jolpica/jolpica-f1>)
-- [x] Choose the tables and seasons to keep: 14 tables, all seasons; laps and pit stops left out for now
+- [x] Choose the tables and seasons to keep: 14 raw tables with every season in `data/raw/`; laps and pit stops left out for now
 - [x] Download the dump from <https://api.jolpi.ca/data/dumps/download/> into `data/raw/`
 - [x] Write `data/README.md`: source URL, download date, licence, checksums, manual inputs and cleaning rules
 - [x] Rebuild `data/cleaned/` from `data/raw/` and `data/manual/` with `scripts/clean_data.py` (#26)
 - [x] Record the sources of the hand-made files in `data/manual/` (#31)
-- [x] Add `driver_id` and `team_id` to every race and sprint result (`session_entry.csv`, `merged_session_info.csv`)
+- [x] Add `driver_id` and `team_id` to every race and sprint result (#31)
+- [x] Keep only the seasons from 2006 in `data/cleaned/` (#34)
+- [x] Add the qualifying position and stage to every race result (#35)
 - [x] Readable cleaned data: nine tidy tables with Jolpica's ids and a column guide in `data/README.md` (#37)
 
 ## Requirement 2: package structure
@@ -42,7 +51,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 
 - [ ] Domain classes: driver, constructor, circuit, race, result, standings
 - [ ] Standings summed from Jolpica's points per result (race and sprint), checked against the official standings in `driver_standing_by_race.csv` and `team_standing_by_race.csv`, with the countback tie-break
-- Scoring rules per era (`pointsystem`, `championshipsystem` in `data/raw/`, needed for seasons that counted only the best results) are left out for now: summed points already match the official driver standings for every season from 1991, and differ in 26 seasons between 1950 and 1990. Revisit if standings must match before 1991.
+- Scoring rules per era (`pointsystem`, `championshipsystem` in `data/raw/`, needed for seasons that counted only the best results) are left out for now: from 2006 on, summed points match the official driver standings in every season. Revisit if the data ever goes back before 1991, where 26 seasons differ.
 
 ## Requirement 5: tests
 
@@ -52,4 +61,4 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 ## Ideas after the requirements
 
 - Visual layer for championship progression and lap-time comparisons (framework to be chosen)
-- Telemetry from a second source (lap-by-lap data, pit stops) stored as a local snapshot
+- Lap-by-lap data and pit stops from a second source, stored as a local snapshot

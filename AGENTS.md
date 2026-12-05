@@ -4,7 +4,7 @@ Shared rules for everyone working in this repository: the five team members and 
 
 ## Project
 
-- **What:** Formula 1 Championship and Telemetry Analyzer, a Python command-line tool that loads Formula 1 history from local CSV files, models it with classes and answers questions about races, drivers, constructors and championship standings.
+- **What:** Formula 1 Championship Analyzer, a Python command-line tool that loads Formula 1 history from local CSV files, models it with classes and answers questions about races, drivers, constructors and championship standings.
 - **Why:** group project for Lab of Software Project Development (ET7018), Ca' Foscari University of Venice @ H-Farm, AY 2026-27. The repository is public and the professor reviews it, including the git history.
 - **Team:** Alessio Manera, Simone Angelo Vasilescu, Alice Comino, Andrea Graziano Gitto, Francesco Domenico Saltarelli.
 
@@ -22,17 +22,17 @@ The course asks for little code that applies each week's technique well. Prefer 
 
 ## Rules
 
-- **One issue, one branch, one pull request.** Work only inside the scope of the issue you are on, and assign yourself to it so the team knows who is working on what. The split of modules between members is not decided yet; until it is, agree in the issue before changing code someone else is working on.
+- **One issue, one branch, one pull request.** Work only inside the scope of the issue you are on, and assign yourself to it so the team knows who is working on what. The owner of a module is the assignee of its issue on the project board; agree in that issue before changing code someone else is working on.
 - **Branches:** `feature/*` and `fix/*` branches open pull requests into `testing`; `testing` merges into `main` only for a release. Nobody pushes to `main` directly (GitHub enforces it). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Offline data:** the program reads only the CSV files in `data/`, never a live API, so it works during the oral exam without internet. Every dataset records its source URL, download date, licence and checksum in `data/README.md`.
-- **Same tools for everyone:** the project uses `uv` (Python 3.12 from `.python-version`, exact tool versions from `uv.lock`). Sync with `uv sync --locked` after pulling or switching branches (never use `pip` inside `.venv`), add packages with `uv add --dev <pkg>` (dev/scripts/tests) or `uv add <pkg>` (runtime in `src/`), and commit both `pyproject.toml` and `uv.lock`. Before every pull request, run `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest`; CI runs the same checks and must pass.
+- **Same tools for everyone:** the project uses `uv` (Python 3.12 from `.python-version`, exact tool versions from `uv.lock`). Sync with `uv sync --locked` after pulling or switching branches (never use `pip` inside `.venv`), add packages with `uv add --dev <pkg>` (dev/scripts/tests) or `uv add <pkg>` (runtime in `src/`), and commit both `pyproject.toml` and `uv.lock`. Before every pull request, run `uv run python scripts/check.py` (`ruff check`, `ruff format --check`, `pycodestyle` and `pytest`); CI runs the same checks and must pass.
 - **Core vs third-party packages:** core loading (`csv`), models, scoring and the CLI (`argparse`) prefer the Python standard library. When a task needs a third-party package, any member may add it with `uv add --dev <pkg>` (scripts, data prep, tests) or `uv add <pkg>` (runtime in `src/`), committing both `pyproject.toml` and `uv.lock` and noting the reason in the PR and `DECISIONS`.
 - **Authorship:** commits carry the real name of the member who made them, with no AI co-author trailers.
 - **Personal data:** never commit student IDs, email addresses, tokens or private document links.
 - **Writing style:** punctuate with commas, semicolons, colons, full stops, parentheses or line breaks; never use the em dash character in any file, commit message or pull request.
 - **English only:** write all code, comments, docstrings, CLI text, documentation, issues, pull requests and commit messages in English.
 - **Docs move with code:** a change that alters behaviour updates `README.md` and adds a line to `CHANGELOG.md` under `Unreleased`.
-- **Shared Google Doc in sync:** whoever changes how we work updates the shared team Google Doc the same day (main tabs: `REFERENCE`, `STEPS TO FOLLOW`, `DECISIONS`, `Team meeting brief`, `Formula 1 Project Plan`). Every new decision and the reason for it goes into `DECISIONS`. If the doc and this repository disagree, the repository wins.
+- **Shared Google Doc in sync:** whoever changes how we work updates the shared team Google Doc the same day (main tabs: `REFERENCE`, `STEPS TO FOLLOW`, `DECISIONS`; older planning tabs are kept for history). Every new decision and the reason for it goes into `DECISIONS`. If the doc and this repository disagree, the repository wins.
 
 ## Coding assistants
 

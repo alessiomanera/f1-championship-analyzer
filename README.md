@@ -1,4 +1,4 @@
-# Formula 1 Championship and Telemetry Analyzer
+# Formula 1 Championship Analyzer
 
 A Python command-line tool that loads Formula 1 race history from local CSV files, models it with classes and answers questions about races, drivers, constructors and championship standings.
 
@@ -14,7 +14,7 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the reproducible `data/cleaned/` pipeline (`scripts/clean_data.py`), with the driver and team of every race and sprint result, are in place for release `v0.2.0`. Next, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.2.0` is live on `main`: the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the cleaned data. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` from the Jolpica dump, covering the seasons from 2006 on, with the driver and team of every race and sprint result, the qualifying position of race results and a column guide in `data/README.md`. Next, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 
@@ -22,7 +22,7 @@ Release `v0.1.0` is live on `main`. On `testing`, the package skeleton, `pycodes
 | --- | --- | --- |
 | 1 | git and GitHub: issues, Kanban board, branches, pull requests | In progress |
 | 2 | Standard Python package structure | Done |
-| 3 | `csv` data loading and `argparse` CLI | Not started |
+| 3 | `csv` data loading and `argparse` CLI | In progress (data ready, loader and commands next) |
 | 4 | Object-oriented design | Not started |
 | 5 | Tests | In progress |
 
