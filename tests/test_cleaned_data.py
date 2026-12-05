@@ -251,6 +251,18 @@ QUALIFYING_STAGES = {"Q1", "Q2", "Q3"}
 # The 2021 Belgian Grand Prix ran only behind the safety car, so it had
 # no fastest lap.
 RACES_WITHOUT_FASTEST_LAP = {"1047"}
+# Texts that stand for a missing value; an empty cell is the only way
+# the cleaned data writes one.
+PLACEHOLDERS = {"na", "n/a", "nan", "none", "null", "\\n", "-", "?"}
+# From 2023 Jolpica writes "Lapped" without the number of laps and
+# keeps a time for lapped and retired drivers.
+TIMING_CHANGE_SEASON = 2023
+LAP_DEFICIT = re.compile(r"\+\d+ Laps?")
+# Results before 2023 with a time but not "Finished": two drivers
+# disqualified after the flag, and Jolpica's 2011 Malaysian and 2015
+# Belgian Grand Prix rows.
+TIMED_BEFORE_2023 = {"27808", "31959", "33848", "38025"}
+FINISH_TIME = re.compile(r"\d{2}:\d{2}:\d{2}\.\d{3}")
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -335,6 +347,18 @@ def test_only_optional_columns_have_empty_cells(name: str) -> None:
         if not value and column not in OPTIONAL_COLUMNS
     }
     assert not empty
+
+
+@pytest.mark.parametrize("path", CSV_FILES, ids=lambda path: path.name)
+def test_no_cell_is_a_placeholder(path: Path) -> None:
+    """A missing value is an empty cell, never ``NA``, ``None`` or spaces."""
+    bad = {
+        (column, value)
+        for row in read_csv(path)
+        for column, value in row.items()
+        if value.strip().lower() in PLACEHOLDERS or value != value.strip()
+    }
+    assert not bad
 
 
 @pytest.mark.parametrize("name", COLUMNS)
@@ -668,6 +692,71 @@ def test_every_race_has_one_fastest_lap() -> None:
     assert not wrong, f"{len(wrong)} sessions, first: {wrong[:5]}"
     ranks = {row["fastest_lap_rank"] for row in read_cleaned("result.csv")}
     assert "0" not in ranks
+
+
+def results_with_season() -> list[tuple[int, dict[str, str]]]:
+    """Return every result with the season of its race."""
+    season = {
+        row["race_id"]: int(row["season"]) for row in read_cleaned("race.csv")
+    }
+    return [
+        (season[row["race_id"]], row) for row in read_cleaned("result.csv")
+    ]
+
+
+def test_lap_deficit_until_2022_lapped_from_2023() -> None:
+    """Jolpica writes ``+1 Lap`` until 2022 and ``Lapped`` from 2023."""
+    bad = [
+        row["result_id"]
+        for season, row in results_with_season()
+        if (
+            LAP_DEFICIT.fullmatch(row["status"])
+            and season >= TIMING_CHANGE_SEASON
+        )
+        or (row["status"] == "Lapped" and season < TIMING_CHANGE_SEASON)
+    ]
+    assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
+
+
+def test_finish_time_follows_the_status() -> None:
+    """Every finisher has a time; lapped drivers have one from 2023.
+
+    Before 2023 only the results in ``TIMED_BEFORE_2023`` have a time
+    without ``Finished``.
+    """
+    bad = [
+        row["result_id"]
+        for season, row in results_with_season()
+        if (row["status"] == "Finished" and not row["finish_time"])
+        or (row["status"] == "Lapped" and not row["finish_time"])
+        or (
+            season < TIMING_CHANGE_SEASON
+            and row["status"] != "Finished"
+            and row["finish_time"]
+            and row["result_id"] not in TIMED_BEFORE_2023
+        )
+    ]
+    assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
+
+
+def test_finish_time_has_three_decimals() -> None:
+    """Every time is ``HH:MM:SS.sss`` and equals Jolpica's time.
+
+    Jolpica drops trailing zeros (``01:30:50.16``), so only zeros may
+    be added to its value.
+    """
+    entries = raw_by_id("sessionentry")
+    bad = []
+    for row in read_cleaned("result.csv"):
+        time = row["finish_time"]
+        raw_time = entries[row["result_id"]]["time"]
+        # What the cleaning added to Jolpica's value: only "." and "0".
+        added = time.removeprefix(raw_time)
+        if time and (
+            not FINISH_TIME.fullmatch(time) or set(added) - {".", "0"}
+        ):
+            bad.append((row["result_id"], time))
+    assert not bad, f"{len(bad)} rows, first: {bad[:5]}"
 
 
 def test_sprint_rows_have_no_qualifying() -> None:
