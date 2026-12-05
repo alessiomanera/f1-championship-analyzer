@@ -49,6 +49,7 @@ tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
 scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
+tools/                          the first cleaning notebook, kept as a record (not run)
 pyproject.toml                  project metadata, tool settings, pinned dev tools
 uv.lock                         exact versions of every tool, shared by the team and CI
 ```
