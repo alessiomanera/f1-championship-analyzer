@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `qualifying_position` and `qualifying_stage` on every race result in `merged_session_info.csv`: the final qualifying position and the last session reached (Q1, Q2 or Q3), with tests against the official classification of Abu Dhabi 2021 and Bahrain 2024 (#35).
 - Tests that no cleaned table holds a season before 2006 and that sessions, results, standings, drivers, teams and circuits all belong to a kept season (#34).
 - `driver_id` and `team_id` on every race and sprint result in `session_entry.csv` and `merged_session_info.csv`, so results link to their driver and team (#31).
 - Cross-platform `scripts/check.py` helper running `ruff check`, `ruff format --check`, `pycodestyle` and `pytest` in one command (#26).

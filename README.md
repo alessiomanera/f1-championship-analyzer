@@ -71,6 +71,8 @@ The tool will read relational CSV files stored in `data/`, so it runs fully offl
 
 The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `data/cleaned/`. 2006 introduced the three-part knockout qualifying (Q1, Q2, Q3) that Formula 1 still uses, and two decades of races are enough for the project; earlier seasons followed other qualifying and points rules that the tool would have to model separately. `data/raw/` keeps the full history, so the cut can be moved by changing `FIRST_SEASON` in `scripts/clean_data.py`.
 
+Each race result also records the driver's qualifying: the final qualifying position and the last session reached (Q1, Q2 or Q3), so the tool can compare where a driver qualified, started and finished. Jolpica has no qualifying lap times. `data/README.md` explains the two columns.
+
 | Resource | Link |
 | --- | --- |
 | Project | <https://github.com/jolpica/jolpica-f1> |
