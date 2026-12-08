@@ -1,3 +1,6 @@
+from collections import Counter
+
+
 def add_points(rows):
     """Return the total points of each driver."""
     totals = {}
@@ -24,3 +27,15 @@ def sort_drivers(totals, wins):
         return (totals[driver], wins.get(driver, 0))
 
     return sorted(totals, key=score, reverse=True)
+
+
+def count_finishes(rows):
+    """Return how often each driver finished in each race position."""
+    finishes = {}
+    for row in rows:
+        driver = row["driver_id"]
+        if driver not in finishes:
+            finishes[driver] = Counter()
+        if row["session"] == "race" and row["is_classified"] == "true":
+            finishes[driver][int(row["position"])] += 1
+    return finishes

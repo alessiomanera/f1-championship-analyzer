@@ -4,6 +4,7 @@ from f1_championship_analyzer.standings import (
     sort_drivers,
 )
 
+
 def test_add_points():
     rows = [
         {"driver_id": "A", "points": "25"},
@@ -17,8 +18,6 @@ def test_sprint_is_not_a_win():
         {"driver_id": "A", "session": "sprint", "position": "1"},
     ]
     assert count_wins(rows) == {}
-
-
 
 
 def test_wins_break_a_tie():
