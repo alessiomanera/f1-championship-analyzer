@@ -23,7 +23,7 @@ Release `v0.2.0` is live on `main`: the package skeleton, `pycodestyle` / `ruff`
 | 1 | git and GitHub: issues, Kanban board, branches, pull requests | In progress |
 | 2 | Standard Python package structure | Done |
 | 3 | `csv` data loading and `argparse` CLI | In progress (data ready, loader and commands next) |
-| 4 | Object-oriented design | Not started |
+| 4 | Object-oriented design | In progress (domain classes done, standings and analytics next) |
 | 5 | Tests | In progress |
 
 ## Getting started
@@ -45,6 +45,7 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`
 ```text
 main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
+  models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest

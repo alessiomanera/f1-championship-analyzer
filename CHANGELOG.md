@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- Domain classes in `src/f1_championship_analyzer/models/` (#6): `Driver`, `Team`, `Circuit`, `Race` and `RaceResult`, one per table of `data/cleaned/` with the same field names. They are frozen dataclasses that do not read files; `RaceResult` links a driver and team to a race and offers `is_dnf()` (not classified), `scored_points()`, `is_win()`, `is_podium()`, `has_fastest_lap()`, `started_from_pit_lane()` and `is_sprint()`. Invalid values (an unknown session, negative points, a sprint weekend without sprint laps) raise `ValueError`. Tests in `tests/test_models.py`.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
