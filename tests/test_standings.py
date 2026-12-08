@@ -1,5 +1,6 @@
 from f1_championship_analyzer.standings import (
     add_points,
+    count_finishes,
     count_wins,
     sort_drivers,
 )
@@ -24,3 +25,21 @@ def test_wins_break_a_tie():
     totals = {"A": 25.0, "B": 25.0}
     wins = {"B": 1}
     assert sort_drivers(totals, wins) == ["B", "A"]
+
+
+def test_counts_second_places():
+    rows = [
+        {
+            "driver_id": "A",
+            "session": "race",
+            "is_classified": "true",
+            "position": "2",
+        },
+        {
+            "driver_id": "A",
+            "session": "race",
+            "is_classified": "true",
+            "position": "2",
+        },
+    ]
+    assert count_finishes(rows)["A"][2] == 2
