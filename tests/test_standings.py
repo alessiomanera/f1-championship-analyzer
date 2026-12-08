@@ -1,4 +1,6 @@
+import csv
 from collections import Counter
+from pathlib import Path
 
 from f1_championship_analyzer.standings import (
     add_points,
@@ -45,3 +47,21 @@ def test_counts_second_places():
         },
     ]
     assert count_finishes(rows)["A"][2] == 2
+
+
+def read_table(name):
+    path = Path("data/cleaned") / name
+    with open(path, newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+def test_2023_order_is_official():
+    races = {
+        r["race_id"] for r in read_table("race.csv") if r["season"] == "_"
+    }
+    rows = [r for r in read_table("result.csv") if r["race_id"] in races]
+    mine = sort_drivers(add_points(rows), count_finishes(rows))
+    table = read_table("driver_standing_by_season.csv")
+    official = [r for r in table if r["season"] == "_"]
+    official.sort(key=lambda r: int(r["position"]))
+    assert mine == [r["driver_id"] for r in official]
