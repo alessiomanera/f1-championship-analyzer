@@ -1,3 +1,5 @@
+from collections import Counter
+
 from f1_championship_analyzer.standings import (
     add_points,
     count_finishes,
@@ -23,8 +25,8 @@ def test_sprint_is_not_a_win():
 
 def test_wins_break_a_tie():
     totals = {"A": 25.0, "B": 25.0}
-    wins = {"B": 1}
-    assert sort_drivers(totals, wins) == ["B", "A"]
+    finishes = {"A": Counter(), "B": Counter({1: 1})}
+    assert sort_drivers(totals, finishes) == ["B", "A"]
 
 
 def test_counts_second_places():

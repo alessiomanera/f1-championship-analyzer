@@ -20,11 +20,11 @@ def count_wins(rows):
     return wins
 
 
-def sort_drivers(totals, wins):
+def sort_drivers(totals, finishes):
     """Return driver ids, best first."""
 
     def score(driver):
-        return (totals[driver], wins.get(driver, 0))
+        return (totals[driver], [finishes[driver][p] for p in range(1, 31)])
 
     return sorted(totals, key=score, reverse=True)
 
