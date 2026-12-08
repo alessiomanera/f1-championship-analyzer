@@ -39,3 +39,8 @@ def count_finishes(rows):
         if row["session"] == "race" and row["is_classified"] == "true":
             finishes[driver][int(row["position"])] += 1
     return finishes
+
+
+def count_podiums(finishes, driver):
+    """Return how many times a driver finished in the top three."""
+    return finishes[driver][1] + finishes[driver][2] + finishes[driver][3]
