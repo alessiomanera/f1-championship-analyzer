@@ -1,0 +1,26 @@
+def add_points(rows):
+    """Return the total points of each driver."""
+    totals = {}
+    for row in rows:
+        driver = row["driver_id"]
+        totals[driver] = totals.get(driver, 0) + float(row["points"])
+    return totals
+
+
+def count_wins(rows):
+    """Return the number of race wins of each driver."""
+    wins = {}
+    for row in rows:
+        driver = row["driver_id"]
+        if row["session"] == "race" and row["position"] == "1":
+            wins[driver] = wins.get(driver, 0) + 1
+    return wins
+
+
+def sort_drivers(totals, wins):
+    """Return driver ids, best first."""
+
+    def score(driver):
+        return (totals[driver], wins.get(driver, 0))
+
+    return sorted(totals, key=score, reverse=True)
