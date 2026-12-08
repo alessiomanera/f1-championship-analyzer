@@ -96,8 +96,11 @@ class RaceResult:
 
         The rule used here is "not classified": a driver who retired
         near the end but was still classified (``Engine`` with
-        ``is_classified`` true) counts as a finish, while
-        disqualifications and withdrawals count as a DNF. The
+        ``is_classified`` true) counts as a finish. Most
+        disqualifications and withdrawals are not classified and
+        count as a DNF, but Jolpica keeps a few classified, such as
+        the disqualifications after the 2023 United States and 2024
+        Belgian Grands Prix, so those count as a finish. The
         ``status`` text alone cannot be used, because from 2023
         Jolpica often writes only ``Retired`` or ``Lapped``.
         """
