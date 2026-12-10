@@ -74,17 +74,17 @@ def make_race(
 
 
 def make_result(
-    result_id,
-    race,
-    driver,
-    team,
-    position,
-    points,
+    result_id: int,
+    race: Race,
+    driver: Driver,
+    team: Team,
+    position: int,
+    points: float,
     *,
-    session="race",
-    classified=True,
-    qualifying=None,
-):
+    session: str = "race",
+    classified: bool = True,
+    qualifying: int | None = None,
+) -> RaceResult:
     """Build a RaceResult with sensible defaults for the other fields."""
     return RaceResult(
         result_id=result_id,
@@ -122,14 +122,14 @@ def season_results() -> list[RaceResult]:
     ]
 
 
-def test_driver_metrics_counts(season_results):
+def test_driver_metrics_counts(season_results: list[RaceResult]) -> None:
     m = get_driver_metrics(season_results, 1, 2024)
     assert m.driver.driver_id == 1 and m.season == 2024
     assert (m.races, m.wins, m.podiums, m.dnfs) == (4, 1, 2, 1)
     assert m.points == 49  # 25 + 15 + 1 + 0 + 8 (sprint counts)
 
 
-def test_driver_metrics_rates(season_results):
+def test_driver_metrics_rates(season_results: list[RaceResult]) -> None:
     m = get_driver_metrics(season_results, 1, 2024)
     assert m.win_rate == 25.0
     assert m.podium_rate == 50.0
@@ -137,7 +137,7 @@ def test_driver_metrics_rates(season_results):
     assert m.average_finish == pytest.approx(14 / 3)  # 1, 3, 10
 
 
-def test_sprint_win_is_not_a_race_win():
+def test_sprint_win_is_not_a_race_win() -> None:
     race = make_race(101, 2024, 1, has_sprint=True)
     results = [
         make_result(1, race, ALPHA, TEAM_T, 1, 8, session="sprint"),
@@ -148,7 +148,7 @@ def test_sprint_win_is_not_a_race_win():
     assert m.points == 18
 
 
-def test_average_finish_is_none_without_classified_finish():
+def test_average_finish_is_none_without_classified_finish() -> None:
     race = make_race(101, 2024, 1)
     results = [make_result(1, race, ALPHA, TEAM_T, 15, 0, classified=False)]
     m = get_driver_metrics(results, 1, 2024)
@@ -156,7 +156,9 @@ def test_average_finish_is_none_without_classified_finish():
     assert m.dnf_rate == 100.0
 
 
-def test_driver_metrics_unknown_driver_or_season_raises(season_results):
+def test_driver_metrics_unknown_driver_or_season_raises(
+    season_results: list[RaceResult],
+) -> None:
     with pytest.raises(ValueError, match="no race results"):
         get_driver_metrics(season_results, 1, 1999)
     with pytest.raises(ValueError, match="no race results"):
@@ -192,7 +194,7 @@ def teammate_results() -> list[RaceResult]:
     ]
 
 
-def test_head_to_head_counts(teammate_results):
+def test_head_to_head_counts(teammate_results: list[RaceResult]) -> None:
     h = compare_drivers(teammate_results, 1, 2, 2024)
     assert h.driver_1.driver_id == 1 and h.driver_2.driver_id == 2
     assert h.season == 2024
@@ -205,18 +207,24 @@ def test_head_to_head_counts(teammate_results):
     assert h.points_delta == -1
 
 
-def test_head_to_head_reverse_order_mirrors(teammate_results):
+def test_head_to_head_reverse_order_mirrors(
+    teammate_results: list[RaceResult],
+) -> None:
     h = compare_drivers(teammate_results, 2, 1, 2024)
     assert (h.qualifying_wins_1, h.qualifying_wins_2) == (1, 1)
     assert (h.race_wins_1, h.race_wins_2) == (0, 3)
     assert h.points_delta == 1
 
 
-def test_head_to_head_not_teammates_raises(teammate_results):
+def test_head_to_head_not_teammates_raises(
+    teammate_results: list[RaceResult],
+) -> None:
     with pytest.raises(ValueError, match="never teammates"):
         compare_drivers(teammate_results, 1, 3, 2024)
 
 
-def test_head_to_head_same_driver_raises(teammate_results):
+def test_head_to_head_same_driver_raises(
+    teammate_results: list[RaceResult],
+) -> None:
     with pytest.raises(ValueError, match="two different drivers"):
         compare_drivers(teammate_results, 1, 1, 2024)
