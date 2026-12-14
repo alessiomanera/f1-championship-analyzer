@@ -48,6 +48,7 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
   analytics.py                  driver season metrics and teammate head-to-head
   loader.py                     reads data/cleaned/ into linked domain objects
+  standings.py                  driver and constructor standings with countback
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
