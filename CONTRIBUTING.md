@@ -76,7 +76,7 @@ To stay in sync after pulling or switching branches, run `uv sync --locked` (nev
    ```
 4. Open a pull request with **base: `testing`** (GitHub suggests `main` by default: change it). Fill in the template and write `Refs #4`.
 5. Move the card to **In review** and ask a teammate to review. Address the comments with new commits; a new push cancels earlier approvals, so the reviewer approves the final version.
-6. After at least one approval and green CI, the author clicks **Squash and merge** (the only merge method `testing` accepts). GitHub then deletes the branch on GitHub by itself. Move the issue to **Done** and close it by hand: GitHub closes issues automatically only for merges into `main`.
+6. After at least one approval and green CI, the author or another member clicks **Squash and merge** (the only merge method `testing` accepts). GitHub then deletes the branch on GitHub by itself. Move the issue to **Done** and close it by hand: GitHub closes issues automatically only for merges into `main`.
    Auto-merge is optional and off by default: **Enable auto-merge** on a pull request merges it by itself as soon as it has its approval and green CI.
 7. Clean up your laptop:
    ```bash

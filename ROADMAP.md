@@ -5,9 +5,10 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 ## Releases
 
 - **v0.1.0** (26 Nov 2026): repository, team workflow, package skeleton, Jolpica data.
-- **v0.2.0**: cleaned data complete. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` for the seasons from 2006 on; every race and sprint result links to its driver and team, and race results carry the qualifying position, so the classes can be built on it.
-- **Next, v0.3.0**: the CSV loader with the `csv` module and the first domain classes.
-- **Later, up to v1.0.0**: standings, driver statistics and CLI commands, each with its tests.
+- **v0.2.0** (5 Dec 2026): cleaned data complete. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` for the seasons from 2006 on; every race and sprint result links to its driver and team, and race results carry the qualifying position, so the classes can be built on it.
+- **v0.3.0** (14 Dec 2026): the core of the object-oriented design. The CSV loader builds linked domain classes from `data/cleaned/`, and driver analytics and championship standings work on them, each with its tests.
+- **Next, v0.4.0**: CLI commands with `argparse` (standings, race, driver, compare), each with its tests.
+- **Later, up to v1.0.0**: the remaining tests, loader robustness and the final documentation.
 
 ## Requirement 1: git and GitHub
 
@@ -44,13 +45,14 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 
 ## Requirement 3: `csv` and `argparse`
 
-- [ ] CSV loader with missing values (empty fields) and type conversion
+- [x] CSV loader with missing values (empty fields) and type conversion (#44)
 - [ ] CLI commands (`argparse` flags with `required=True` where needed, `choices=[...]` from the data, `help=` on every option, English output; optional prompts never replace flags): standings, race, driver, compare, fastest laps
 
 ## Requirement 4: object-oriented design
 
-- [ ] Domain classes: driver, constructor, circuit, race, result, standings
-- [ ] Standings summed from Jolpica's points per result (race and sprint), checked against the official standings in `driver_standing_by_race.csv` and `team_standing_by_race.csv`, with the countback tie-break
+- [x] Domain classes: driver, constructor, circuit, race, result (#6), standings (#7)
+- [x] Standings summed from Jolpica's points per result (race and sprint), with the countback tie-break (#7), checked against the official season tables in `driver_standing_by_season.csv` and `team_standing_by_season.csv` (#49)
+- [x] Driver season metrics and teammate head-to-head (#8)
 - Scoring rules per era (`pointsystem`, `championshipsystem` in `data/raw/`, needed for seasons that counted only the best results) are left out for now: from 2006 on, summed points match the official driver standings in every season. Revisit if the data ever goes back before 1991, where 26 seasons differ.
 
 ## Requirement 5: tests
