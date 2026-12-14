@@ -1,46 +1,65 @@
 from collections import Counter
+from dataclasses import dataclass
+
+from f1_championship_analyzer.models import Driver
 
 
-def add_points(rows):
+@dataclass(frozen=True)
+class DriverStanding:
+    """The season totals of one driver."""
+
+    driver: Driver
+    points: float
+    finishes: Counter
+
+    @property
+    def wins(self) -> int:
+        """Number of race wins."""
+        return self.finishes[1]
+
+    @property
+    def podiums(self) -> int:
+        """Number of top three finishes."""
+        return self.finishes[1] + self.finishes[2] + self.finishes[3]
+
+
+def add_points(results):
     """Return the total points of each driver."""
     totals = {}
-    for row in rows:
-        driver = row["driver_id"]
-        totals[driver] = totals.get(driver, 0) + float(row["points"])
+    for result in results:
+        driver = result.driver
+        totals[driver] = totals.get(driver, 0) + result.points
     return totals
 
 
-def count_wins(rows):
-    """Return the number of race wins of each driver."""
-    wins = {}
-    for row in rows:
-        driver = row["driver_id"]
-        if row["session"] == "race" and row["position"] == "1":
-            wins[driver] = wins.get(driver, 0) + 1
-    return wins
+def sort_drivers(standings):
+    """Return the standings, best first."""
+
+    def score(standing):
+        return (standing.points, [standing.finishes[p] for p in range(1, 31)])
+
+    return sorted(standings, key=score, reverse=True)
 
 
-def sort_drivers(totals, finishes):
-    """Return driver ids, best first."""
-
-    def score(driver):
-        return (totals[driver], [finishes[driver][p] for p in range(1, 31)])
-
-    return sorted(totals, key=score, reverse=True)
-
-
-def count_finishes(rows):
+def count_finishes(results):
     """Return how often each driver finished in each race position."""
     finishes = {}
-    for row in rows:
-        driver = row["driver_id"]
+    for result in results:
+        driver = result.driver
         if driver not in finishes:
             finishes[driver] = Counter()
-        if row["session"] == "race" and row["is_classified"] == "true":
-            finishes[driver][int(row["position"])] += 1
+        if not result.is_sprint() and not result.is_dnf():
+            finishes[driver][result.position] += 1
     return finishes
 
 
-def count_podiums(finishes, driver):
-    """Return how many times a driver finished in the top three."""
-    return finishes[driver][1] + finishes[driver][2] + finishes[driver][3]
+def calculate_driver_standings(results, season):
+    """Return the driver standings of one season, best first."""
+    season_results = [r for r in results if r.race.season == season]
+    totals = add_points(season_results)
+    finishes = count_finishes(season_results)
+    standings = [
+        DriverStanding(driver, totals[driver], finishes[driver])
+        for driver in totals
+    ]
+    return sort_drivers(standings)

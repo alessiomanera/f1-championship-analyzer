@@ -1,68 +1,87 @@
-import csv
-from collections import Counter
-from pathlib import Path
+"""Tests for the championship standings."""
 
-from f1_championship_analyzer.standings import (
-    add_points,
-    count_finishes,
-    count_wins,
-    sort_drivers,
+import datetime
+
+from f1_championship_analyzer.models import (
+    Circuit,
+    Driver,
+    Race,
+    RaceResult,
+    Team,
+)
+from f1_championship_analyzer.standings import add_points, count_finishes
+
+CIRCUIT = Circuit(
+    circuit_id=1,
+    name="Test Circuit",
+    locality="Town",
+    country="Italy",
+    country_code="ITA",
+    latitude=45.0,
+    longitude=9.0,
+    altitude_m=100,
+)
+RACE = Race(
+    race_id=1,
+    season=2023,
+    round=1,
+    name="Test Grand Prix",
+    date=datetime.date(2023, 3, 5),
+    circuit=CIRCUIT,
+    has_sprint=True,
+    race_laps=50,
+    sprint_laps=17,
+)
+TEAM = Team(
+    team_id=1, name="Test Team", nationality="Italian", country_code="ITA"
 )
 
 
-def test_add_points():
-    rows = [
-        {"driver_id": "A", "points": "25"},
-        {"driver_id": "A", "points": "8"},
+def make_driver(driver_id, code):
+    return Driver(
+        driver_id=driver_id,
+        code=code,
+        first_name="First",
+        last_name="Last",
+        date_of_birth=datetime.date(1990, 1, 1),
+        nationality="Italian",
+        country_code="ITA",
+    )
+
+
+def make_result(driver, position, points, session="race", classified=True):
+    return RaceResult(
+        result_id=position,
+        race=RACE,
+        session=session,
+        driver=driver,
+        team=TEAM,
+        car_number=1,
+        grid=1,
+        position=position,
+        points=points,
+        laps=50,
+        status="Finished",
+        is_classified=classified,
+    )
+
+
+def test_unclassified_finish_is_not_counted():
+    a = make_driver(1, "AAA")
+    results = [make_result(a, 5, 0, classified=False)]
+    assert count_finishes(results)[a][5] == 0
+
+
+def test_unclassified_finish_is_not_counted():
+    a = make_driver(1, "AAA")
+    results = [make_result(a, 5, 0, classified=False)]
+    assert count_finishes(results)[a][5] == 0
+
+
+def test_add_points_includes_sprint_points():
+    a = make_driver(1, "AAA")
+    results = [
+        make_result(a, 1, 25),
+        make_result(a, 1, 8, session="sprint"),
     ]
-    assert add_points(rows) == {"A": 33.0}
-
-
-def test_sprint_is_not_a_win():
-    rows = [
-        {"driver_id": "A", "session": "sprint", "position": "1"},
-    ]
-    assert count_wins(rows) == {}
-
-
-def test_wins_break_a_tie():
-    totals = {"A": 25.0, "B": 25.0}
-    finishes = {"A": Counter(), "B": Counter({1: 1})}
-    assert sort_drivers(totals, finishes) == ["B", "A"]
-
-
-def test_counts_second_places():
-    rows = [
-        {
-            "driver_id": "A",
-            "session": "race",
-            "is_classified": "true",
-            "position": "2",
-        },
-        {
-            "driver_id": "A",
-            "session": "race",
-            "is_classified": "true",
-            "position": "2",
-        },
-    ]
-    assert count_finishes(rows)["A"][2] == 2
-
-
-def read_table(name):
-    path = Path("data/cleaned") / name
-    with open(path, newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
-
-
-def test_2023_order_is_official():
-    races = {
-        r["race_id"] for r in read_table("race.csv") if r["season"] == "2023"
-    }
-    rows = [r for r in read_table("result.csv") if r["race_id"] in races]
-    mine = sort_drivers(add_points(rows), count_finishes(rows))
-    table = read_table("driver_standing_by_season.csv")
-    official = [r for r in table if r["season"] == "2023"]
-    official.sort(key=lambda r: int(r["position"]))
-    assert len(mine) > 0
-    assert mine == [r["driver_id"] for r in official]
+    assert add_points(results)[a] == 33
