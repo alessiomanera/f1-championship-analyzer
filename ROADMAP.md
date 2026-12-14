@@ -21,8 +21,8 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Merge methods enforced per branch (squash into `testing`, merge commit into `main`) and merged branches deleted automatically
 - [ ] Agree code layers and who does what (team meeting)
 - [x] First release `v0.1.0` from `testing` into `main`, tagged
-- [ ] Every member merges at least one reviewed pull request
-- [ ] Every member reviews at least one teammate's pull request
+- [x] Every member merges at least one reviewed pull request
+- [x] Every member reviews at least one teammate's pull request
 
 ## Data source (issues #1 and #3)
 

@@ -4,12 +4,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - Domain classes in `src/f1_championship_analyzer/models/` (#6): `Driver`, `Team`, `Circuit`, `Race` and `RaceResult`, one per table of `data/cleaned/` with the same field names. They are frozen dataclasses that do not read files; `RaceResult` links a driver and team to a race and offers `is_dnf()` (not classified), `scored_points()`, `is_win()`, `is_podium()`, `has_fastest_lap()`, `started_from_pit_lane()` and `is_sprint()`. Invalid values (an unknown session, negative points, a sprint weekend without sprint laps) raise `ValueError`. Tests in `tests/test_models.py`.
 - `src/f1_championship_analyzer/analytics.py` (#8) with `get_driver_metrics()` (races, wins, podiums, DNFs as not classified, points with sprints, average classified finish, win, podium and DNF rates in percent) and `compare_drivers()` (qualifying and race battles and points delta over the sessions two drivers shared in the same team; equal qualifying positions are a draw). The functions take a list of `RaceResult` objects and read no files. Tests in `tests/test_analytics.py`.
 - CSV loader in `src/f1_championship_analyzer/loader.py` (#44): `load_data()` reads the five tables of `data/cleaned/` (drivers, teams, circuits, races, results) with the standard `csv` module and returns an `F1Data` object whose results point to the same `Race`, `Driver` and `Team` objects. Empty cells become `None`, finish times become `timedelta`, and a missing file, missing column, unknown id or invalid value raises `DataError` with the file name and line number. Tests in `tests/test_loader.py`.
 - `src/f1_championship_analyzer/standings.py` (#7): `calculate_driver_standings()` and `calculate_constructor_standings()` sum the race and sprint points of one season and rank drivers and teams with the countback tie-break (more wins, then more second places, and so on). They take a list of `RaceResult` objects and return `DriverStanding` and `TeamStanding` objects with points, wins and podiums. The sums do not include championship penalties (Racing Point 2020: 210 points against the official 195). Tests in `tests/test_standings.py`, including the 2023 driver and constructor orders against the official tables.
+- Tests that the standings match the official driver and constructor tables (`driver_standing_by_season.csv`, `team_standing_by_season.csv`) in every season from 2006 to 2026 (#49). The known differences are named in the tests: five one-race stand-ins without an official row, McLaren's exclusion in 2007 and Racing Point's 15-point penalty in 2020. Tests in `tests/test_standings_official.py`.
+
+### Changed
+
+- `CONTRIBUTING.md` step 6: the author or another member merges an approved pull request (#50).
+- `README.md` and `ROADMAP.md`: `v0.3.0` holds the core of the object-oriented design (domain classes, loader, analytics, standings); the CLI moves to `v0.4.0` (#50).
 
 ## [0.2.0] - 2026-12-05
 
