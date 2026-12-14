@@ -1,7 +1,9 @@
 """Tests for the championship standings."""
 
+import csv
 import datetime
 
+from f1_championship_analyzer.loader import DEFAULT_DATA_DIR, load_data
 from f1_championship_analyzer.models import (
     Circuit,
     Driver,
@@ -11,6 +13,7 @@ from f1_championship_analyzer.models import (
 )
 from f1_championship_analyzer.standings import (
     add_points,
+    calculate_constructor_standings,
     calculate_driver_standings,
     count_finishes,
 )
@@ -94,3 +97,31 @@ def test_better_finish_breaks_a_points_tie():
     ]
     standings = calculate_driver_standings(results, 2023)
     assert [s.driver for s in standings] == [b, a]
+
+
+def read_official(name, season):
+    path = DEFAULT_DATA_DIR / name
+    with open(path, newline="", encoding="utf-8") as file:
+        rows = [r for r in csv.DictReader(file) if r["season"] == season]
+    rows.sort(key=lambda r: int(r["position"]))
+    return rows
+
+
+def test_2023_driver_order_matches_official_table():
+    results = load_data().results
+    standings = calculate_driver_standings(results, 2023)
+    mine = [s.driver.driver_id for s in standings]
+    table = read_official("driver_standing_by_season.csv", "2023")
+    official = [int(r["driver_id"]) for r in table]
+    assert len(mine) > 0
+    assert mine == official
+
+
+def test_2023_constructor_order_matches_official_table():
+    results = load_data().results
+    standings = calculate_constructor_standings(results, 2023)
+    mine = [s.team.team_id for s in standings]
+    table = read_official("team_standing_by_season.csv", "2023")
+    official = [int(r["team_id"]) for r in table]
+    assert len(mine) > 0
+    assert mine == official
