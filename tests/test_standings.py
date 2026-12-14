@@ -9,7 +9,11 @@ from f1_championship_analyzer.models import (
     RaceResult,
     Team,
 )
-from f1_championship_analyzer.standings import add_points, count_finishes
+from f1_championship_analyzer.standings import (
+    add_points,
+    calculate_driver_standings,
+    count_finishes,
+)
 
 CIRCUIT = Circuit(
     circuit_id=1,
@@ -79,3 +83,14 @@ def test_add_points_includes_sprint_points():
         make_result(a, 1, 8, session="sprint"),
     ]
     assert add_points(results)[a] == 33
+
+
+def test_better_finish_breaks_a_points_tie():
+    a = make_driver(1, "AAA")
+    b = make_driver(2, "BBB")
+    results = [
+        make_result(a, 2, 10),
+        make_result(b, 1, 10),
+    ]
+    standings = calculate_driver_standings(results, 2023)
+    assert [s.driver for s in standings] == [b, a]
