@@ -1,7 +1,14 @@
+"""Championship standings of drivers and constructors.
+
+Points are summed from the race and sprint results of a season. Ties
+are broken by countback: the driver or team with more first places
+ranks higher, then more second places, and so on.
+"""
+
 from collections import Counter
 from dataclasses import dataclass
 
-from f1_championship_analyzer.models import Driver, Team
+from f1_championship_analyzer.models import Driver, RaceResult, Team
 
 
 @dataclass(frozen=True)
@@ -42,7 +49,7 @@ class TeamStanding:
         return self.finishes[1] + self.finishes[2] + self.finishes[3]
 
 
-def add_points(results, by="driver"):
+def add_points(results: list[RaceResult], by: str = "driver") -> dict:
     """Return the total points of each driver."""
     totals = {}
     for result in results:
@@ -51,7 +58,7 @@ def add_points(results, by="driver"):
     return totals
 
 
-def sort_drivers(standings):
+def sort_drivers(standings: list) -> list:
     """Return the standings, best first."""
 
     def score(standing):
@@ -60,7 +67,7 @@ def sort_drivers(standings):
     return sorted(standings, key=score, reverse=True)
 
 
-def count_finishes(results, by="driver"):
+def count_finishes(results: list[RaceResult], by: str = "driver") -> dict:
     """Return how often each driver finished in each race position."""
     finishes = {}
     for result in results:
@@ -72,7 +79,9 @@ def count_finishes(results, by="driver"):
     return finishes
 
 
-def calculate_driver_standings(results, season):
+def calculate_driver_standings(
+    results: list[RaceResult], season: int
+) -> list[DriverStanding]:
     """Return the driver standings of one season, best first."""
     season_results = [r for r in results if r.race.season == season]
     totals = add_points(season_results)
@@ -84,7 +93,9 @@ def calculate_driver_standings(results, season):
     return sort_drivers(standings)
 
 
-def calculate_constructor_standings(results, season):
+def calculate_constructor_standings(
+    results: list[RaceResult], season: int
+) -> list[TeamStanding]:
     """Return the constructor standings of one season, best first."""
     season_results = [r for r in results if r.race.season == season]
     totals = add_points(season_results, by="team")
