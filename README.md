@@ -46,6 +46,7 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`
 main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
+  analytics.py                  driver season metrics and teammate head-to-head
   loader.py                     reads data/cleaned/ into linked domain objects
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
