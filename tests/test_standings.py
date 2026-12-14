@@ -72,12 +72,6 @@ def test_unclassified_finish_is_not_counted():
     assert count_finishes(results)[a][5] == 0
 
 
-def test_unclassified_finish_is_not_counted():
-    a = make_driver(1, "AAA")
-    results = [make_result(a, 5, 0, classified=False)]
-    assert count_finishes(results)[a][5] == 0
-
-
 def test_add_points_includes_sprint_points():
     a = make_driver(1, "AAA")
     results = [
