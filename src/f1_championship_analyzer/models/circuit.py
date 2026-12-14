@@ -28,5 +28,8 @@ class Circuit:
     altitude_m: int
 
     def __str__(self) -> str:
-        """Return the name and place, e.g. ``Monza (Monza, Italy)``."""
+        """Return the name and place.
+
+        Example: ``Red Bull Ring (Spielberg, Austria)``.
+        """
         return f"{self.name} ({self.locality}, {self.country})"
