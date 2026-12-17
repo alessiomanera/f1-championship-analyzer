@@ -14,7 +14,7 @@ Group project for **Lab of Software Project Development (ET7018)**, Ca' Foscari 
 
 ## Status
 
-Release `v0.2.0` is live on `main`: the package skeleton, `pycodestyle` / `ruff` PEP 8 checks, `scripts/check.py`, and the cleaned data. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` from the Jolpica dump, covering the seasons from 2006 on, with the driver and team of every race and sprint result, the qualifying position of race results and a column guide in `data/README.md`. Next, toward `v0.3.0`: a CSV loader with the standard `csv` module and the first domain classes. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
+Release `v0.3.0` is live on `main`. On top of the cleaned data of `v0.2.0` (nine tidy tables in `data/cleaned/` for the seasons from 2006 on), the CSV loader reads the tables with the standard `csv` module into linked domain classes, and the package computes driver season metrics, teammate head-to-heads and the driver and constructor championship standings, which match the official season tables. Next, toward `v0.4.0`: `argparse` subcommands that show these results in the terminal. Progress is tracked on the GitHub project board and in [ROADMAP.md](ROADMAP.md).
 
 ## Course requirements
 
@@ -22,8 +22,8 @@ Release `v0.2.0` is live on `main`: the package skeleton, `pycodestyle` / `ruff`
 | --- | --- | --- |
 | 1 | git and GitHub: issues, Kanban board, branches, pull requests | In progress |
 | 2 | Standard Python package structure | Done |
-| 3 | `csv` data loading and `argparse` CLI | In progress (data ready, loader and commands next) |
-| 4 | Object-oriented design | Not started |
+| 3 | `csv` data loading and `argparse` CLI | In progress (data and loader ready, commands next) |
+| 4 | Object-oriented design | Core done (domain classes, loader, analytics, standings); the CLI will use them |
 | 5 | Tests | In progress |
 
 ## Getting started
@@ -45,6 +45,10 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`
 ```text
 main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
+  models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
+  analytics.py                  driver season metrics and teammate head-to-head
+  loader.py                     reads data/cleaned/ into linked domain objects
+  standings.py                  driver and constructor standings with countback
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
@@ -68,7 +72,7 @@ All three ways to launch the CLI call the same `main()` function in `src/f1_cham
 
 ## Data
 
-The tool will read relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950. We keep 14 of its tables (seasons, rounds, sessions, results, drivers, teams, circuits, standings and points systems); its lap times and pit stops are left out for now.
+The tool reads relational CSV files stored in `data/`, so it runs fully offline. The data comes from **[Jolpica-F1](https://github.com/jolpica/jolpica-f1)**, the open-source successor to the Ergast Motor Racing database, which covers every championship season from 1950. We keep 14 of its tables (seasons, rounds, sessions, results, drivers, teams, circuits, standings and points systems); its lap times and pit stops are left out for now.
 
 The team decided on 4 Dec 2026 to keep only the seasons from **2006** on in `data/cleaned/`. 2006 introduced the three-part knockout qualifying (Q1, Q2, Q3) that Formula 1 still uses, and two decades of races are enough for the project; earlier seasons followed other qualifying and points rules that the tool would have to model separately. `data/raw/` keeps the full history, so the cut can be moved by changing `FIRST_SEASON` in `scripts/clean_data.py`.
 
