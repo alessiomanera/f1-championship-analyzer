@@ -14,4 +14,10 @@ def image_to_grayscale_matrix(image: Image.Image) -> List[List[int]]:
     pixels = list(grayscale.getdata())
     width, height = grayscale.size
 
-    return [pixels[row * width : (row + 1) * width] for row in range(height)]
+    matrix = []
+    for row in range(height):
+        start = row * width
+        stop = start + width
+        matrix.append(pixels[start:stop])
+
+    return matrix
