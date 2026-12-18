@@ -18,7 +18,9 @@ authors = [
     { name = "Francesco Domenico Saltarelli" },
 ]
 # The core uses only the Python standard library (see AGENTS.md).
-dependencies = []
+dependencies = [
+    "pillow>=13.0.0",
+]
 
 [project.scripts]
 f1cli = "f1_championship_analyzer.cli:main"
