@@ -38,6 +38,8 @@ uv run f1cli --help
 uv run python main.py --help
 ```
 
+To try the PNG-to-ASCII converter on a sample photo, run `uv run python -m f1_championship_analyzer.frontend.PNG_to_ASCII.PNG_to_ASCII`; pass a PNG path to convert another picture, `--orientation portrait` or `landscape` to change the shape, and `--output art.txt` to save the result.
+
 Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff check .`, `uv run ruff format --check .`, `uv run python -m pycodestyle main.py src tests scripts/check.py` and `uv run pytest` in that order, and stops at the first failure).
 
 ## Project layout
@@ -49,6 +51,8 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   analytics.py                  driver season metrics and teammate head-to-head
   loader.py                     reads data/cleaned/ into linked domain objects
   standings.py                  driver and constructor standings with countback
+  frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
+  frontend/examples_images/     sample driver photos for the converter
 tests/                          pytest tests
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest

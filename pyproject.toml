@@ -17,7 +17,9 @@ authors = [
     { name = "Andrea Graziano Gitto" },
     { name = "Francesco Domenico Saltarelli" },
 ]
-# The core uses only the Python standard library (see AGENTS.md).
+# The core (loader, models, analytics, standings, CLI) uses only the
+# Python standard library (see AGENTS.md); pillow reads the images for
+# the PNG-to-ASCII converter in frontend/ (#55).
 dependencies = [
     "pillow>=13.0.0",
 ]
