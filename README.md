@@ -38,7 +38,7 @@ uv run f1cli --help
 uv run python main.py --help
 ```
 
-Run all checks with `uv run python scripts/check.py` (which runs `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run python -m pycodestyle main.py src tests`).
+Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff check .`, `uv run ruff format --check .`, `uv run python -m pycodestyle main.py src tests scripts/check.py` and `uv run pytest` in that order, and stops at the first failure).
 
 ## Project layout
 
@@ -65,7 +65,7 @@ All three ways to launch the CLI call the same `main()` function in `src/f1_cham
 | File or command | Purpose | How it runs |
 | --- | --- | --- |
 | `src/f1_championship_analyzer/__init__.py` | Marks the folder as a Python package and exposes `__version__` from `pyproject.toml` | `import f1_championship_analyzer` |
-| `src/f1_championship_analyzer/cli.py` | Defines `build_parser()` and `main()` for all CLI subcommands and flags | Imported by all entry points |
+| `src/f1_championship_analyzer/cli.py` | Defines `build_parser()` and `main()`; today the parser has only `--version`, and the subcommands come in `v0.4.0` | Imported by all entry points |
 | `src/f1_championship_analyzer/__main__.py` | Standard Python hook for running an installed package as a module from any directory | `uv run python -m f1_championship_analyzer` |
 | `main.py` | Thin top-level script for running directly from the repository root | `uv run python main.py -h` |
 | `f1cli` (`[project.scripts]`) | Installed console command registered in `pyproject.toml` | `uv run f1cli -h` |

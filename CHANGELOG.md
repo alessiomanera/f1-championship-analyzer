@@ -4,7 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-14
+### Changed
+
+- `README.md` and `CONTRIBUTING.md`: the single `pycodestyle` command checks the same paths as `scripts/check.py`, and the `cli.py` line says what the module does today; the `v0.3.0` release date is 17 Dec 2026, the day it merged into `main` (#57).
+
+## [0.3.0] - 2026-12-17
 
 ### Added
 

@@ -38,10 +38,10 @@ uv run python scripts/check.py
 Or run them individually:
 
 ```bash
-uv run ruff check .                             # lint, imports and naming
-uv run ruff format --check .                    # formatting (run without --check to fix it)
-uv run python -m pycodestyle main.py src tests  # PEP 8 style (79-char limit)
-uv run pytest                                   # tests
+uv run ruff check .                                              # lint, imports and naming
+uv run ruff format --check .                                     # formatting (run without --check to fix it)
+uv run python -m pycodestyle main.py src tests scripts/check.py  # PEP 8 style (79-char limit)
+uv run pytest                                                    # tests
 ```
 
 CI runs the same four checks on Windows, macOS and Linux for every pull request; a red check blocks the merge.

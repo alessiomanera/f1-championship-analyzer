@@ -6,7 +6,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 
 - **v0.1.0** (26 Nov 2026): repository, team workflow, package skeleton, Jolpica data.
 - **v0.2.0** (5 Dec 2026): cleaned data complete. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` for the seasons from 2006 on; every race and sprint result links to its driver and team, and race results carry the qualifying position, so the classes can be built on it.
-- **v0.3.0** (14 Dec 2026): the core of the object-oriented design. The CSV loader builds linked domain classes from `data/cleaned/`, and driver analytics and championship standings work on them, each with its tests.
+- **v0.3.0** (17 Dec 2026): the core of the object-oriented design. The CSV loader builds linked domain classes from `data/cleaned/`, and driver analytics and championship standings work on them, each with its tests.
 - **Next, v0.4.0**: CLI commands with `argparse` (standings, race, driver, compare), each with its tests.
 - **Later, up to v1.0.0**: the remaining tests, loader robustness and the final documentation.
 
