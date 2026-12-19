@@ -7,8 +7,8 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - **v0.1.0** (26 Nov 2026): repository, team workflow, package skeleton, Jolpica data.
 - **v0.2.0** (5 Dec 2026): cleaned data complete. `scripts/clean_data.py` rebuilds nine tidy tables in `data/cleaned/` for the seasons from 2006 on; every race and sprint result links to its driver and team, and race results carry the qualifying position, so the classes can be built on it.
 - **v0.3.0** (17 Dec 2026): the core of the object-oriented design. The CSV loader builds linked domain classes from `data/cleaned/`, and driver analytics and championship standings work on them, each with its tests.
-- **Next, v0.4.0**: CLI commands with `argparse` (standings, race, driver, compare), each with its tests.
-- **Later, up to v1.0.0**: the remaining tests, loader robustness and the final documentation.
+- **Next, v0.4.0**: CLI commands with `argparse`, each with its tests, as planned in the input tree `docs/cli-input-tree.md` (#10): the subcommand skeleton (#58), standings (#59), driver (#60), compare (#61), race (#62), the drivers, teams and races lists (#68), the driver career (#69), the team view (#70) and the interactive menu (#71); the ASCII art in the views (#73) and, if time allows, the opening animation (#72), colour (#74) and the circuit, logo and flag images (#75).
+- **Later, up to v1.0.0**: the remaining tests and the final documentation.
 
 ## Requirement 1: git and GitHub
 
@@ -19,7 +19,7 @@ Every task and idea for the project, grouped by course requirement. Day-to-day s
 - [x] Team docs: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, issue and pull request templates
 - [x] Labels and GitHub milestones for the five course requirements
 - [x] Merge methods enforced per branch (squash into `testing`, merge commit into `main`) and merged branches deleted automatically
-- [ ] Agree code layers and who does what (team meeting)
+- [x] Agree code layers and who does what (team meeting, 19 Dec)
 - [x] First release `v0.1.0` from `testing` into `main`, tagged
 - [x] Every member merges at least one reviewed pull request
 - [x] Every member reviews at least one teammate's pull request
