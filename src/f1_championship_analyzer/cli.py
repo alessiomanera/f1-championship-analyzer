@@ -1,14 +1,17 @@
 """Command-line interface for the ``f1cli`` command.
 
-The skeleton only offers ``--help`` and ``--version``; each feature
-adds its own subcommand to :func:`build_parser` in its own
-pull request.
+``f1cli`` works with subcommands. Each command lives in its own
+function that registers its parser; add that function to
+:data:`COMMANDS` in the pull request of the command.
 """
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from f1_championship_analyzer import __version__
+
+COMMANDS: list[Callable[..., None]] = []
+"""Each command adds a function here that registers its own parser."""
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,6 +23,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
+    subparsers = parser.add_subparsers(
+        title="commands", dest="command", metavar="<command>"
+    )
+    for register in COMMANDS:
+        register(subparsers)
     return parser
 
 
