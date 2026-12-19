@@ -4,7 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-14
+### Added
+
+- PNG-to-ASCII converter in `src/f1_championship_analyzer/frontend/PNG_to_ASCII/` (#55): it crops a picture to a square, portrait or landscape shape, maps each pixel's brightness to a character and prints the ASCII art, or writes it to a file with `--output`. Six sample driver photos in `src/f1_championship_analyzer/frontend/examples_images/`. `pillow` is added as a runtime dependency to read the images. Tests in `tests/test_png_to_ascii.py`.
+
+### Changed
+
+- `README.md` and `CONTRIBUTING.md`: the single `pycodestyle` command checks the same paths as `scripts/check.py`, and the `cli.py` line says what the module does today; the `v0.3.0` release date is 17 Dec 2026, the day it merged into `main` (#57).
+
+## [0.3.0] - 2026-12-17
 
 ### Added
 
