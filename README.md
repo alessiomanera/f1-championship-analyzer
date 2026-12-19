@@ -42,6 +42,13 @@ To try the PNG-to-ASCII converter on a sample photo, run `uv run python -m f1_ch
 
 Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff check .`, `uv run ruff format --check .`, `uv run python -m pycodestyle main.py src tests scripts/check.py` and `uv run pytest` in that order, and stops at the first failure).
 
+## Usage
+
+`f1cli` works with subcommands: `f1cli <command> [options]`. With no command it prints the help, and `f1cli <command> --help` lists the options of one command. The planned commands are in [docs/cli-input-tree.md](docs/cli-input-tree.md); each command issue adds its own entry here.
+
+Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX` together with `--season YEAR`, because a code alone is not unique (`VER` is both Vergne and Verstappen). A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
+
+
 ## Project layout
 
 ```text
