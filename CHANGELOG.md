@@ -7,6 +7,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Added
 
 - PNG-to-ASCII converter in `src/f1_championship_analyzer/frontend/PNG_to_ASCII/` (#55): it crops a picture to a square, portrait or landscape shape, maps each pixel's brightness to a character and prints the ASCII art, or writes it to a file with `--output`. Six sample driver photos in `src/f1_championship_analyzer/frontend/examples_images/`. `pillow` is added as a runtime dependency to read the images. Tests in `tests/test_png_to_ascii.py`.
+- CLI input tree in `docs/cli-input-tree.md` (#10): the branches of the interactive menu with the `argparse` command for each leaf, and a table of the options of every command (required, allowed values and `help=` text), as the plan for the CLI commands of `v0.4.0`.
 
 ### Changed
 
