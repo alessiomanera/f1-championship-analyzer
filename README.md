@@ -54,6 +54,7 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
   frontend/examples_images/     sample driver photos for the converter
 tests/                          pytest tests
+docs/                           design notes, such as the CLI input tree
 data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
 scripts/check.py                runs lint, format, pycodestyle and pytest
 scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
