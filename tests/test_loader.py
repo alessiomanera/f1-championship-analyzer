@@ -160,6 +160,56 @@ def test_invalid_values(
         load_data(data_dir)
 
 
+@pytest.mark.parametrize(
+    ("new", "fields"),
+    [("British", 6), ("British,GBR,63,63", 9)],
+    ids=["short", "long"],
+)
+def test_row_length_names_file_and_line(
+    data_dir: Path, new: str, fields: int
+) -> None:
+    replace_in(data_dir, "driver.csv", "British,GBR,63", new)
+
+    with pytest.raises(
+        DataError,
+        match=f"driver.csv, line 4: {fields} fields, the header has 8",
+    ):
+        load_data(data_dir)
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new", "message"),
+    [
+        (
+            "driver.csv",
+            "847,RUS",
+            "831,RUS",
+            "line 4: duplicate driver_id 831",
+        ),
+        (
+            "team.csv",
+            "48,Mercedes",
+            "6,Mercedes",
+            "line 3: duplicate team_id 6",
+        ),
+        (
+            "circuit.csv",
+            "61,Bahrain",
+            "34,Bahrain",
+            "line 3: duplicate circuit_id 34",
+        ),
+        ("race.csv", "1112,2024", "751,2024", "line 3: duplicate race_id 751"),
+    ],
+)
+def test_duplicate_id_names_file_line_and_id(
+    data_dir: Path, name: str, old: str, new: str, message: str
+) -> None:
+    replace_in(data_dir, name, old, new)
+
+    with pytest.raises(DataError, match=f"{name}, {message}"):
+        load_data(data_dir)
+
+
 def test_model_checks_are_reported(data_dir: Path) -> None:
     replace_in(data_dir, "race.csv", "true,71,23", "true,71,")
 
