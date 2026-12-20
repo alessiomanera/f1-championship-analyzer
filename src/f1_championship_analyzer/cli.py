@@ -19,13 +19,60 @@ from collections.abc import Callable, Sequence
 from f1_championship_analyzer import __version__
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
 from f1_championship_analyzer.models import Driver
-
-COMMANDS: list[Callable[..., None]] = []
-"""Each command adds a function here that registers its own parser."""
+from f1_championship_analyzer.standings import (
+    calculate_constructor_standings,
+    calculate_driver_standings,
+)
 
 
 class UsageError(Exception):
     """A command-line value is not valid, for example an unknown id."""
+
+
+def register_standings(
+    subparsers: "argparse._SubParsersAction[argparse.ArgumentParser]",
+) -> None:
+    """Register the championship standings command."""
+    parser = subparsers.add_parser("standings", help="show season standings")
+    parser.add_argument(
+        "--season", type=int, required=True, help="Season of the championship"
+    )
+    parser.add_argument(
+        "--by",
+        choices=["drivers", "constructors"],
+        required=True,
+        help="Rank drivers or constructors",
+    )
+    parser.add_argument(
+        "--top", type=int, metavar="N", help="Show only the first N positions"
+    )
+    parser.set_defaults(run=run_standings)
+
+
+def run_standings(data: F1Data, args: argparse.Namespace) -> int:
+    """Print the ranked drivers or constructors for the requested season."""
+    if args.top is not None and args.top < 1:
+        raise UsageError("--top must be positive")
+
+    if args.by == "drivers":
+        drivers = calculate_driver_standings(data.results, args.season)
+        rows = [
+            (entry.driver.full_name, entry.points, entry.wins)
+            for entry in drivers
+        ]
+    else:
+        teams = calculate_constructor_standings(data.results, args.season)
+        rows = [(entry.team.name, entry.points, entry.wins) for entry in teams]
+
+    if not rows:
+        raise UsageError(f"no data for season {args.season}")
+
+    rows = rows[: args.top]
+    name_width = max(4, max(len(name) for name, _, _ in rows))
+    print(f"{'Pos':>3}  {'Name':<{name_width}}  {'Points':>6}  {'Wins':>4}")
+    for position, (name, points, wins) in enumerate(rows, start=1):
+        print(f"{position:>3}  {name:<{name_width}}  {points:>6g}  {wins:>4}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -119,3 +166,9 @@ def find_driver(data: F1Data, args: argparse.Namespace) -> Driver:
             "use --id or add --season"
         )
     return matches[0]
+
+
+COMMANDS: list[Callable[..., None]] = [
+    register_standings,
+]
+"""Each command adds a function here that registers its own parser."""

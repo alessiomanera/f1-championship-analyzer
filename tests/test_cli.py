@@ -72,6 +72,65 @@ def test_unknown_command_exits_with_usage_error() -> None:
     assert exit_info.value.code == 2
 
 
+@pytest.mark.parametrize(
+    ("category", "first_row"),
+    [
+        ("drivers", "1 Max Verstappen 575 19"),
+        ("constructors", "1 Red Bull 860 21"),
+    ],
+)
+def test_standings_prints_the_2023_champion_first(
+    category: str, first_row: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["standings", "--season", "2023", "--by", category]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].split() == ["Pos", "Name", "Points", "Wins"]
+    assert lines[1].split() == first_row.split()
+    assert len(lines) > 2
+
+
+def test_standings_top_limits_the_table(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    flags = ["standings", "--season", "2023", "--by", "drivers", "--top", "1"]
+    assert main(flags) == 0
+    assert len(capsys.readouterr().out.splitlines()) == 2
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--by", "drivers"], "--season"),
+        (["--season", "2023"], "--by"),
+        (["--season", "2023", "--by", "teams"], "invalid choice"),
+    ],
+)
+def test_standings_rejects_malformed_arguments(
+    flags: list[str], message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["standings", *flags])
+
+    assert exit_info.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--season", "2005"], "no data for season 2005"),
+        (["--season", "2023", "--top", "0"], "--top must be positive"),
+        (["--season", "2023", "--top", "-1"], "--top must be positive"),
+    ],
+)
+def test_standings_rejects_unavailable_seasons_and_nonpositive_limits(
+    flags: list[str], message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["standings", "--by", "drivers", *flags]) == 2
+    assert message in capsys.readouterr().err
+
+
 def test_command_runs_with_the_loaded_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
