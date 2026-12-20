@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from f1_championship_analyzer import __version__
-from f1_championship_analyzer.cli import build_parser, main
+from f1_championship_analyzer import __version__, cli
+from f1_championship_analyzer.cli import UsageError, build_parser, main
 
 
 def test_version_flag_prints_package_version(
@@ -63,3 +63,41 @@ def test_root_main_runs_as_script() -> None:
 
     assert result.returncode == 0
     assert result.stdout.strip() == f"f1cli {__version__}"
+
+
+def test_unknown_command_exits_with_usage_error() -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["nonsense"])
+
+    assert exit_info.value.code == 2
+
+
+def test_command_runs_with_the_loaded_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def register(subparsers) -> None:
+        parser = subparsers.add_parser("hello", help="say hello")
+        parser.set_defaults(run=lambda data, args: 7)
+
+    monkeypatch.setattr(cli, "COMMANDS", [register])
+    monkeypatch.setattr(cli, "load_data", lambda: "data")
+
+    assert main(["hello"]) == 7
+
+
+def test_usage_error_exits_with_code_2(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def fail(data, args) -> int:
+        raise UsageError("bad value")
+
+    def register(subparsers) -> None:
+        parser = subparsers.add_parser("hello", help="say hello")
+        parser.set_defaults(run=fail)
+
+    monkeypatch.setattr(cli, "COMMANDS", [register])
+    monkeypatch.setattr(cli, "load_data", lambda: "data")
+
+    assert main(["hello"]) == 2
+    assert "bad value" in capsys.readouterr().err
