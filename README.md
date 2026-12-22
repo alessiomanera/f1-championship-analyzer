@@ -48,6 +48,12 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff ch
 
 Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX` together with `--season YEAR`, because a code alone is not unique (`VER` is both Vergne and Verstappen). A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
 
+| Example | Output |
+| --- | --- |
+| `uv run f1cli drivers` | Driver IDs, codes, names and nationalities, sorted by last name |
+| `uv run f1cli drivers --season 2023` | The same fields for drivers with a result in 2023 |
+| `uv run f1cli teams` | IDs, names and nationalities of all teams |
+| `uv run f1cli races --season 2023` | Round, race name, date and circuit in round order, with sprint weekends marked |
 
 ## Project layout
 
@@ -77,7 +83,7 @@ All three ways to launch the CLI call the same `main()` function in `src/f1_cham
 | File or command | Purpose | How it runs |
 | --- | --- | --- |
 | `src/f1_championship_analyzer/__init__.py` | Marks the folder as a Python package and exposes `__version__` from `pyproject.toml` | `import f1_championship_analyzer` |
-| `src/f1_championship_analyzer/cli.py` | Defines `build_parser()` and `main()`; today the parser has only `--version`, and the subcommands come in `v0.4.0` | Imported by all entry points |
+| `src/f1_championship_analyzer/cli.py` | Defines `build_parser()` and `main()` and registers the `drivers`, `teams` and `races` subcommands | Imported by all entry points |
 | `src/f1_championship_analyzer/__main__.py` | Standard Python hook for running an installed package as a module from any directory | `uv run python -m f1_championship_analyzer` |
 | `main.py` | Thin top-level script for running directly from the repository root | `uv run python main.py -h` |
 | `f1cli` (`[project.scripts]`) | Installed console command registered in `pyproject.toml` | `uv run f1cli -h` |

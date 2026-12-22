@@ -1,4 +1,4 @@
-"""Tests for the command-line entry point of the package skeleton."""
+"""Tests for the command-line entry point and its subcommands."""
 
 import subprocess
 import sys
@@ -101,3 +101,49 @@ def test_usage_error_exits_with_code_2(
 
     assert main(["hello"]) == 2
     assert "bad value" in capsys.readouterr().err
+
+
+def test_races_prints_bahrain_first_for_2023(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["races", "--season", "2023"]) == 0
+
+    rows = capsys.readouterr().out.splitlines()
+    assert rows
+    assert rows[0].split()[0] == "1"
+    assert "Bahrain Grand Prix" in rows[0]
+    assert "2023-03-05" in rows[0]
+    assert "Bahrain International Circuit" in rows[0]
+    assert any(
+        "Azerbaijan Grand Prix" in row and "[sprint]" in row for row in rows
+    )
+
+
+@pytest.mark.parametrize(
+    ("flags", "includes_schumacher"),
+    [([], True), (["--season", "2023"], False)],
+)
+def test_drivers_lists_driver_ids_and_filters_by_season(
+    flags: list[str],
+    includes_schumacher: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["drivers", *flags]) == 0
+
+    output = capsys.readouterr().out
+    assert "843  LEC  Charles Leclerc  Monegasque" in output
+    assert ("Michael Schumacher" in output) == includes_schumacher
+
+
+def test_teams_lists_ferrari_by_id(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["teams"]) == 0
+    assert "6  Ferrari  Italian" in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.parametrize("command", ["drivers", "races"])
+def test_list_rejects_a_season_outside_the_data(
+    command: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main([command, "--season", "2005"]) == 2
+    assert "no data for season 2005" in capsys.readouterr().err
