@@ -50,6 +50,12 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff ch
 
 Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX` together with `--season YEAR`, because a code alone is not unique (`VER` is both Vergne and Verstappen). A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
 
+| Example | Output |
+| --- | --- |
+| `uv run f1cli drivers` | Driver IDs, codes, names and nationalities, sorted by last name |
+| `uv run f1cli drivers --season 2023` | The same fields for drivers with a result in 2023 |
+| `uv run f1cli teams` | IDs, names and nationalities of all teams |
+| `uv run f1cli races --season 2023` | Round, race name, date and circuit in round order, with sprint weekends marked |
 
 ## Project layout
 

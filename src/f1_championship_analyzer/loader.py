@@ -13,14 +13,15 @@ Typical use::
     data = load_data()
     print(len(data.results), "results")
 
-Any problem with a file (missing file or column, an empty or invalid
-value, an id that points nowhere) raises :class:`DataError` with the
+Any problem with a file (missing file or column, a row with fewer or
+more fields than the header, an empty or invalid value, an id that
+appears twice or points nowhere) raises :class:`DataError` with the
 file name and line number, so the CLI can show a clear message.
 """
 
 import csv
 import datetime
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -91,7 +92,8 @@ def load_drivers(path: Path) -> dict[int, Driver]:
     """Read ``driver.csv`` into drivers by id.
 
     Raises:
-        DataError: If the file is missing or a row cannot be loaded.
+        DataError: If the file is missing, a row cannot be loaded or
+            an id appears twice.
     """
 
     def make(row: Row) -> Driver:
@@ -106,14 +108,15 @@ def load_drivers(path: Path) -> dict[int, Driver]:
             permanent_number=_optional(row, "permanent_number", _int),
         )
 
-    return {driver.driver_id: driver for driver in _read(path, make)}
+    return _by_id(path, _read(path, make), "driver_id")
 
 
 def load_teams(path: Path) -> dict[int, Team]:
     """Read ``team.csv`` into teams by id.
 
     Raises:
-        DataError: If the file is missing or a row cannot be loaded.
+        DataError: If the file is missing, a row cannot be loaded or
+            an id appears twice.
     """
 
     def make(row: Row) -> Team:
@@ -124,14 +127,15 @@ def load_teams(path: Path) -> dict[int, Team]:
             country_code=_text(row, "country_code"),
         )
 
-    return {team.team_id: team for team in _read(path, make)}
+    return _by_id(path, _read(path, make), "team_id")
 
 
 def load_circuits(path: Path) -> dict[int, Circuit]:
     """Read ``circuit.csv`` into circuits by id.
 
     Raises:
-        DataError: If the file is missing or a row cannot be loaded.
+        DataError: If the file is missing, a row cannot be loaded or
+            an id appears twice.
     """
 
     def make(row: Row) -> Circuit:
@@ -146,7 +150,7 @@ def load_circuits(path: Path) -> dict[int, Circuit]:
             altitude_m=_int(row, "altitude_m"),
         )
 
-    return {circuit.circuit_id: circuit for circuit in _read(path, make)}
+    return _by_id(path, _read(path, make), "circuit_id")
 
 
 def load_races(path: Path, circuits: dict[int, Circuit]) -> dict[int, Race]:
@@ -157,8 +161,8 @@ def load_races(path: Path, circuits: dict[int, Circuit]) -> dict[int, Race]:
         circuits: Circuits by id, from :func:`load_circuits`.
 
     Raises:
-        DataError: If the file is missing, a row cannot be loaded or a
-            race points to an unknown circuit.
+        DataError: If the file is missing, a row cannot be loaded, a
+            race points to an unknown circuit or an id appears twice.
     """
 
     def make(row: Row) -> Race:
@@ -174,7 +178,7 @@ def load_races(path: Path, circuits: dict[int, Circuit]) -> dict[int, Race]:
             sprint_laps=_optional(row, "sprint_laps", _int),
         )
 
-    return {race.race_id: race for race in _read(path, make)}
+    return _by_id(path, _read(path, make), "race_id")
 
 
 def load_results(
@@ -235,6 +239,7 @@ def _read[T](path: Path, make: Callable[[Row], T]) -> list[T]:
             # Line 1 is the header, so the first data row is line 2.
             objects = []
             for line, row in enumerate(csv.DictReader(file), start=2):
+                _check_row_length(path, line, row)
                 try:
                     objects.append(make(row))
                 except KeyError as error:
@@ -248,6 +253,57 @@ def _read[T](path: Path, make: Callable[[Row], T]) -> list[T]:
     except FileNotFoundError as error:
         raise DataError(f"data file not found: {path}") from error
     return objects
+
+
+def _check_row_length(
+    path: Path, line: int, row: Mapping[str | None, object]
+) -> None:
+    """Refuse a row with fewer or more fields than the header.
+
+    :class:`csv.DictReader` fills the columns of a short row with
+    ``None`` and puts the extra fields of a long row in a list under
+    the key ``None``.
+
+    Raises:
+        DataError: If the row length differs from the header; the
+            message names the file, the line and both lengths.
+    """
+    extra = row.get(None)
+    extra_fields = len(extra) if isinstance(extra, list) else 0
+    columns = [value for key, value in row.items() if key is not None]
+    missing_fields = columns.count(None)
+    if extra_fields or missing_fields:
+        fields = len(columns) - missing_fields + extra_fields
+        raise DataError(
+            f"{path.name}, line {line}: {fields} fields,"
+            f" the header has {len(columns)}"
+        )
+
+
+def _by_id[T](path: Path, objects: list[T], column: str) -> dict[int, T]:
+    """Put objects in a dictionary by their id, refusing duplicates.
+
+    Args:
+        path: The CSV file the objects came from, for the message.
+        objects: One object per data row, in file order, as
+            :func:`_read` returns them.
+        column: The id column, which is also the attribute name, such
+            as ``"driver_id"``.
+
+    Raises:
+        DataError: If two rows have the same id; the message names
+            the file, the line of the second row and the id.
+    """
+    by_id: dict[int, T] = {}
+    # One object per row and line 1 is the header, as in _read.
+    for line, item in enumerate(objects, start=2):
+        key = getattr(item, column)
+        if key in by_id:
+            raise DataError(
+                f"{path.name}, line {line}: duplicate {column} {key}"
+            )
+        by_id[key] = item
+    return by_id
 
 
 def _find[K, V](objects: dict[K, V], key: K, column: str) -> V:

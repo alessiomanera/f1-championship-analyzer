@@ -9,10 +9,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - PNG-to-ASCII converter in `src/f1_championship_analyzer/frontend/PNG_to_ASCII/` (#55): it crops a picture to a square, portrait or landscape shape, maps each pixel's brightness to a character and prints the ASCII art, or writes it to a file with `--output`. Six sample driver photos in `src/f1_championship_analyzer/frontend/examples_images/`. `pillow` is added as a runtime dependency to read the images. Tests in `tests/test_png_to_ascii.py`.
 - CLI input tree in `docs/cli-input-tree.md` (#10): the branches of the interactive menu with the `argparse` command for each leaf, and a table of the options of every command (required, allowed values and `help=` text), as the plan for the CLI commands of `v0.4.0`.
 - CLI subcommand skeleton in `src/f1_championship_analyzer/cli.py` (#58): `f1cli <command>` runs a command registered in `COMMANDS`; `main()` loads the data once and calls the command's `run(data, args)`, and with no command it still prints the help. `add_driver_arguments()` and `find_driver()` give every command the same way to name a driver (`--id`, or `--code` with `--season`), and a value that cannot be used raises `UsageError` and exits with code 2. Tests in `tests/test_cli.py` and `tests/test_cli_driver.py`.
+- CLI lists for drivers, teams and races (#68). Drivers can be filtered by season. Races are listed by round for the requested season, with sprint weekends marked. Tests in `tests/test_cli.py`.
 - `f1cli standings` (#59) prints driver or constructor championship positions, names, points and wins for one season. Use `--top N` to limit the number of rows. Tests in `tests/test_cli.py`.
 
 ### Changed
 
+- `load_data()` reports two more data problems as `DataError` with the file name and line number (#63): a row with fewer fields than the header (before, a raw `TypeError`), a row with more fields than the header (before, the extra fields were dropped without a word), and an id that appears twice in `driver.csv`, `team.csv`, `circuit.csv` or `race.csv` (before, the later row silently replaced the earlier one). Tests in `tests/test_loader.py`.
+- `ROADMAP.md`: the `v0.4.0` line lists the CLI issues of the input tree (#58 to #62, #68 to #75), and the team agreed the code layers and owners on 19 Dec (#63).
 - `README.md` and `CONTRIBUTING.md`: the single `pycodestyle` command checks the same paths as `scripts/check.py`, and the `cli.py` line says what the module does today; the `v0.3.0` release date is 17 Dec 2026, the day it merged into `main` (#57).
 
 ## [0.3.0] - 2026-12-17

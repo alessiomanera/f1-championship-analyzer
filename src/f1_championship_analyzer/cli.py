@@ -12,6 +12,8 @@ cannot use raises :class:`UsageError`; ``main`` prints the message and
 exits with code 2, like ``argparse`` does for a bad flag.
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from collections.abc import Callable, Sequence
@@ -30,7 +32,7 @@ class UsageError(Exception):
 
 
 def register_standings(
-    subparsers: "argparse._SubParsersAction[argparse.ArgumentParser]",
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
 ) -> None:
     """Register the championship standings command."""
     parser = subparsers.add_parser("standings", help="show season standings")
@@ -168,7 +170,89 @@ def find_driver(data: F1Data, args: argparse.Namespace) -> Driver:
     return matches[0]
 
 
+def register_drivers(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the driver list command."""
+    parser = subparsers.add_parser(
+        "drivers", help="list drivers and their ids"
+    )
+    parser.add_argument(
+        "--season", type=int, help="show drivers with a result in this season"
+    )
+    parser.set_defaults(run=run_drivers)
+
+
+def run_drivers(data: F1Data, args: argparse.Namespace) -> int:
+    """Print drivers in last-name order, optionally for one season."""
+    drivers = list(data.drivers.values())
+    season = args.season
+    if season is not None:
+        if not any(race.season == season for race in data.races.values()):
+            raise UsageError(f"no data for season {season}")
+        raced = {
+            result.driver
+            for result in data.results
+            if result.race.season == season
+        }
+        drivers = [driver for driver in drivers if driver in raced]
+
+    for driver in sorted(
+        drivers, key=lambda driver: driver.last_name.casefold()
+    ):
+        print(
+            f"{driver.driver_id}  {driver.code}  {driver.full_name}  "
+            f"{driver.nationality}"
+        )
+    return 0
+
+
+def register_teams(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the team list command."""
+    parser = subparsers.add_parser("teams", help="list teams and their ids")
+    parser.set_defaults(run=run_teams)
+
+
+def run_teams(data: F1Data, _args: argparse.Namespace) -> int:
+    """Print the id, name and nationality of each team."""
+    for team in data.teams.values():
+        print(f"{team.team_id}  {team.name}  {team.nationality}")
+    return 0
+
+
+def register_races(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the race list command."""
+    parser = subparsers.add_parser("races", help="list races in a season")
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.set_defaults(run=run_races)
+
+
+def run_races(data: F1Data, args: argparse.Namespace) -> int:
+    """Print a season's race weekends in round order."""
+    season = args.season
+    races = [race for race in data.races.values() if race.season == season]
+    if not races:
+        raise UsageError(f"no data for season {season}")
+
+    for race in sorted(races, key=lambda race: race.round):
+        sprint = "  [sprint]" if race.has_sprint else ""
+        print(
+            f"{race.round}  {race.name}  {race.date}  "
+            f"{race.circuit.name}{sprint}"
+        )
+    return 0
+
+
 COMMANDS: list[Callable[..., None]] = [
+    register_drivers,
+    register_teams,
+    register_races,
     register_standings,
 ]
 """Each command adds a function here that registers its own parser."""
