@@ -13,6 +13,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- `load_data()` reports two more data problems as `DataError` with the file name and line number (#63): a row with fewer fields than the header (before, a raw `TypeError`), a row with more fields than the header (before, the extra fields were dropped without a word), and an id that appears twice in `driver.csv`, `team.csv`, `circuit.csv` or `race.csv` (before, the later row silently replaced the earlier one). Tests in `tests/test_loader.py`.
+- `ROADMAP.md`: the `v0.4.0` line lists the CLI issues of the input tree (#58 to #62, #68 to #75), and the team agreed the code layers and owners on 19 Dec (#63).
 - `README.md` and `CONTRIBUTING.md`: the single `pycodestyle` command checks the same paths as `scripts/check.py`, and the `cli.py` line says what the module does today; the `v0.3.0` release date is 17 Dec 2026, the day it merged into `main` (#57).
 
 ## [0.3.0] - 2026-12-17
