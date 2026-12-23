@@ -147,3 +147,58 @@ def test_list_rejects_a_season_outside_the_data(
 ) -> None:
     assert main([command, "--season", "2005"]) == 2
     assert "no data for season 2005" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("driver_flags", [["--code", "VER"], ["--id", "831"]])
+def test_driver_prints_the_season_metrics(
+    driver_flags: list[str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", *driver_flags, "--season", "2023"]) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Max Verstappen, 2023",
+        "Races: 22",
+        "Wins: 19",
+        "Podiums: 21",
+        "DNFs: 0",
+        "Points: 575",
+        "Average finish: 1.27",
+        "Win rate: 86.4%",
+        "Podium rate: 95.5%",
+        "DNF rate: 0.0%",
+    ]
+
+
+def test_driver_never_classified_has_no_average_finish(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", "--id", "799", "--season", "2007"]) == 0
+    assert "Average finish: -" in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--id", "843", "--season", "2006"], "no race results for driver"),
+        (["--id", "999999", "--season", "2023"], "unknown driver id"),
+        (["--code", "VER", "--season", "2005"], "no data for season 2005"),
+    ],
+)
+def test_driver_rejects_values_it_cannot_use(
+    flags: list[str],
+    message: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", *flags]) == 2
+    assert message in capsys.readouterr().err
+
+
+def test_driver_requires_a_season(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["driver", "--id", "831"])
+
+    assert exit_info.value.code == 2
+    assert "--season" in capsys.readouterr().err
