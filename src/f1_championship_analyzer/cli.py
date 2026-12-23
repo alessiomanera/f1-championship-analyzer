@@ -19,6 +19,7 @@ import sys
 from collections.abc import Callable, Sequence
 
 from f1_championship_analyzer import __version__
+from f1_championship_analyzer.analytics import get_driver_metrics
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
 from f1_championship_analyzer.models import Driver
 
@@ -199,9 +200,47 @@ def run_races(data: F1Data, args: argparse.Namespace) -> int:
     return 0
 
 
+def register_driver(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the driver season summary command."""
+    parser = subparsers.add_parser("driver", help="show one driver's season")
+    add_driver_arguments(parser)
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.set_defaults(run=run_driver)
+
+
+def run_driver(data: F1Data, args: argparse.Namespace) -> int:
+    """Print one driver's statistics for one season."""
+    season = args.season
+    if not any(race.season == season for race in data.races.values()):
+        raise UsageError(f"no data for season {season}")
+    driver = find_driver(data, args)
+    try:
+        metrics = get_driver_metrics(data.results, driver.driver_id, season)
+    except ValueError as error:
+        raise UsageError(str(error)) from error
+
+    average = metrics.average_finish
+    print(f"{driver.full_name}, {season}")
+    print(f"Races: {metrics.races}")
+    print(f"Wins: {metrics.wins}")
+    print(f"Podiums: {metrics.podiums}")
+    print(f"DNFs: {metrics.dnfs}")
+    print(f"Points: {metrics.points:g}")
+    print(f"Average finish: {'-' if average is None else f'{average:.2f}'}")
+    print(f"Win rate: {metrics.win_rate:.1f}%")
+    print(f"Podium rate: {metrics.podium_rate:.1f}%")
+    print(f"DNF rate: {metrics.dnf_rate:.1f}%")
+    return 0
+
+
 COMMANDS: list[Callable[..., None]] = [
     register_drivers,
     register_teams,
     register_races,
+    register_driver,
 ]
 """Each command adds a function here that registers its own parser."""

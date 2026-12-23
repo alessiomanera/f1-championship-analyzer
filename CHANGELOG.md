@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - CLI input tree in `docs/cli-input-tree.md` (#10): the branches of the interactive menu with the `argparse` command for each leaf, and a table of the options of every command (required, allowed values and `help=` text), as the plan for the CLI commands of `v0.4.0`.
 - CLI subcommand skeleton in `src/f1_championship_analyzer/cli.py` (#58): `f1cli <command>` runs a command registered in `COMMANDS`; `main()` loads the data once and calls the command's `run(data, args)`, and with no command it still prints the help. `add_driver_arguments()` and `find_driver()` give every command the same way to name a driver (`--id`, or `--code` with `--season`), and a value that cannot be used raises `UsageError` and exits with code 2. Tests in `tests/test_cli.py` and `tests/test_cli_driver.py`.
 - CLI lists for drivers, teams and races (#68). Drivers can be filtered by season. Races are listed by round for the requested season, with sprint weekends marked. Tests in `tests/test_cli.py`.
+- `f1cli driver --id ID --season YEAR` (or `--code XXX`) prints one driver's season: races, wins, podiums, DNFs, points, average finish and the win, podium and DNF rates (#60). Tests in `tests/test_cli.py`.
 
 ### Changed
 
