@@ -1,5 +1,3 @@
-#using driver_to_Ascii.py if not created yet create the csv in f1-championship-analyzer\data\ASCII (or relative path) a csv containing columns
-#image filename (without extension), Ascii matrix output of call function in driver_to_Ascii.py
 """Export grayscale matrices for driver PNG images into a CSV file."""
 
 from __future__ import annotations
@@ -9,6 +7,9 @@ import csv
 import json
 from pathlib import Path
 
+from f1_championship_analyzer.frontend.PNG_to_ASCII.driver_to_ascii import (
+    SUPPORTED_IMAGE_EXTENSIONS,
+)
 from f1_championship_analyzer.frontend.PNG_to_ASCII.driver_to_ascii import (
     call as get_ascii_matrix,
 )
@@ -25,13 +26,21 @@ def export_matrices_to_csv(
     *,
     overwrite: bool = False,
 ) -> Path:
-    """Create the CSV if it does not exist (unless overwrite=True) and populate it."""
+    """Create the CSV if missing, unless overwrite is true."""
     output_csv = Path(output_csv)
     if output_csv.exists() and not overwrite:
         return output_csv
 
     output_csv.parent.mkdir(parents=True, exist_ok=True)
-    image_paths = sorted(Path(images_dir).glob("*.png"))
+    image_paths = sorted(
+        (
+            path
+            for path in Path(images_dir).glob("*")
+            if path.is_file()
+            and path.suffix.casefold() in SUPPORTED_IMAGE_EXTENSIONS
+        ),
+        key=lambda path: path.name.casefold(),
+    )
 
     with output_csv.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -39,8 +48,10 @@ def export_matrices_to_csv(
 
         for image_path in image_paths:
             matrix = get_ascii_matrix(image_path, orientation=orientation)
-            # Serialize the nested list as JSON so rows stay single-line and parseable.
-            writer.writerow([image_path.stem, json.dumps(matrix, separators=(",", ":"))])
+            # Store the matrix as JSON to keep each CSV row on one line.
+            writer.writerow(
+                [image_path.stem, json.dumps(matrix, separators=(",", ":"))]
+            )
 
     return output_csv
 

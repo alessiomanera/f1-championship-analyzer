@@ -18,10 +18,15 @@ DEFAULT_IMAGE = (
     / "kimi_antonelli.png"
 )
 
-ASCII_CSV = Path(__file__).resolve().parents[4] / "data" / "ASCII" / (
-    "driver_ascii_matrices.csv"
+ASCII_CSV = (
+    Path(__file__).resolve().parents[4]
+    / "data"
+    / "ASCII"
+    / ("driver_ascii_matrices.csv")
 )
 DRIVER_IMAGES_DIR = Path(__file__).resolve().parents[1] / "drivers_images"
+
+SUPPORTED_IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg"})
 
 
 def call(
@@ -57,8 +62,24 @@ def print_driver_ascii(driver_name: str) -> None:
                     print(grayscale_matrix_to_ascii(matrix))
                     return
 
-    image_path = DRIVER_IMAGES_DIR / f"{image_name}.png"
-    matrix = call(image_path)
+    candidates = [
+        path
+        for path in DRIVER_IMAGES_DIR.glob("*")
+        if path.is_file()
+        and path.stem.casefold() == image_name
+        and path.suffix.casefold() in SUPPORTED_IMAGE_EXTENSIONS
+    ]
+
+    if not candidates:
+        raise FileNotFoundError(
+            f"No supported image found for driver {driver_name!r}"
+        )
+    if len(candidates) > 1:
+        raise ValueError(
+            f"Multiple image files found for driver {driver_name!r}"
+        )
+
+    matrix = call(candidates[0])
     print(grayscale_matrix_to_ascii(matrix))
 
 
