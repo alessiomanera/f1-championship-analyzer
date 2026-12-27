@@ -46,8 +46,6 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff ch
 
 `f1cli` works with subcommands: `f1cli <command> [options]`. With no command it prints the help, and `f1cli <command> --help` lists the options of one command. The planned commands are in [docs/cli-input-tree.md](docs/cli-input-tree.md); each command issue adds its own entry here.
 
-`uv run f1cli standings --season 2023 --by drivers --top 5` shows the top five drivers with their positions, points and wins. Use `--by constructors` for team standings. The full table is shown when `--top` is omitted.
-
 Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX` together with `--season YEAR`, because a code alone is not unique (`VER` is both Vergne and Verstappen). A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
 
 | Example | Output |
@@ -56,6 +54,9 @@ Commands that take a driver use the same options: `--id ID` (the driver id, list
 | `uv run f1cli drivers --season 2023` | The same fields for drivers with a result in 2023 |
 | `uv run f1cli teams` | IDs, names and nationalities of all teams |
 | `uv run f1cli races --season 2023` | Round, race name, date and circuit in round order, with sprint weekends marked |
+| `uv run f1cli driver --code VER --season 2023` | One driver's season: races, wins, podiums, DNFs, points, average finish and the win, podium and DNF rates (`--id ID` works too) |
+| `uv run f1cli standings --season 2023 --by drivers --top 5` | The top five drivers with position, points and wins; without `--top`, the full table |
+| `uv run f1cli standings --season 2023 --by constructors` | The same table for teams; for 2007 and 2020 a note explains how the official table differs |
 
 ## Project layout
 

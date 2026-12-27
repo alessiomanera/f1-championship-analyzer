@@ -19,6 +19,7 @@ import sys
 from collections.abc import Callable, Sequence
 
 from f1_championship_analyzer import __version__
+from f1_championship_analyzer.analytics import get_driver_metrics
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
 from f1_championship_analyzer.models import Driver
 from f1_championship_analyzer.standings import (
@@ -29,52 +30,6 @@ from f1_championship_analyzer.standings import (
 
 class UsageError(Exception):
     """A command-line value is not valid, for example an unknown id."""
-
-
-def register_standings(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-) -> None:
-    """Register the championship standings command."""
-    parser = subparsers.add_parser("standings", help="show season standings")
-    parser.add_argument(
-        "--season", type=int, required=True, help="Season of the championship"
-    )
-    parser.add_argument(
-        "--by",
-        choices=["drivers", "constructors"],
-        required=True,
-        help="Rank drivers or constructors",
-    )
-    parser.add_argument(
-        "--top", type=int, metavar="N", help="Show only the first N positions"
-    )
-    parser.set_defaults(run=run_standings)
-
-
-def run_standings(data: F1Data, args: argparse.Namespace) -> int:
-    """Print the ranked drivers or constructors for the requested season."""
-    if args.top is not None and args.top < 1:
-        raise UsageError("--top must be positive")
-
-    if args.by == "drivers":
-        drivers = calculate_driver_standings(data.results, args.season)
-        rows = [
-            (entry.driver.full_name, entry.points, entry.wins)
-            for entry in drivers
-        ]
-    else:
-        teams = calculate_constructor_standings(data.results, args.season)
-        rows = [(entry.team.name, entry.points, entry.wins) for entry in teams]
-
-    if not rows:
-        raise UsageError(f"no data for season {args.season}")
-
-    rows = rows[: args.top]
-    name_width = max(4, max(len(name) for name, _, _ in rows))
-    print(f"{'Pos':>3}  {'Name':<{name_width}}  {'Points':>6}  {'Wins':>4}")
-    for position, (name, points, wins) in enumerate(rows, start=1):
-        print(f"{position:>3}  {name:<{name_width}}  {points:>6g}  {wins:>4}")
-    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -249,10 +204,105 @@ def run_races(data: F1Data, args: argparse.Namespace) -> int:
     return 0
 
 
+def register_driver(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the driver season summary command."""
+    parser = subparsers.add_parser("driver", help="show one driver's season")
+    add_driver_arguments(parser)
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.set_defaults(run=run_driver)
+
+
+def run_driver(data: F1Data, args: argparse.Namespace) -> int:
+    """Print one driver's statistics for one season."""
+    season = args.season
+    if not any(race.season == season for race in data.races.values()):
+        raise UsageError(f"no data for season {season}")
+    driver = find_driver(data, args)
+    try:
+        metrics = get_driver_metrics(data.results, driver.driver_id, season)
+    except ValueError as error:
+        raise UsageError(str(error)) from error
+
+    average = metrics.average_finish
+    print(f"{driver.full_name}, {season}")
+    print(f"Races: {metrics.races}")
+    print(f"Wins: {metrics.wins}")
+    print(f"Podiums: {metrics.podiums}")
+    print(f"DNFs: {metrics.dnfs}")
+    print(f"Points: {metrics.points:g}")
+    print(f"Average finish: {'-' if average is None else f'{average:.2f}'}")
+    print(f"Win rate: {metrics.win_rate:.1f}%")
+    print(f"Podium rate: {metrics.podium_rate:.1f}%")
+    print(f"DNF rate: {metrics.dnf_rate:.1f}%")
+    return 0
+
+
+CONSTRUCTOR_NOTES = {
+    2007: "McLaren was excluded from the official 2007 table; "
+    "Ferrari is the champion.",
+    2020: "Racing Point officially has 195 points after a 15-point "
+    "penalty, so McLaren is third.",
+}
+"""Seasons whose official constructor table differs from the points sum."""
+
+
+def register_standings(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the championship standings command."""
+    parser = subparsers.add_parser("standings", help="show season standings")
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.add_argument(
+        "--by",
+        choices=["drivers", "constructors"],
+        required=True,
+        help="rank drivers or constructors",
+    )
+    parser.add_argument(
+        "--top", type=int, metavar="N", help="show only the first N positions"
+    )
+    parser.set_defaults(run=run_standings)
+
+
+def run_standings(data: F1Data, args: argparse.Namespace) -> int:
+    """Print the ranked drivers or constructors for the requested season."""
+    if args.top is not None and args.top < 1:
+        raise UsageError("--top must be positive")
+
+    if args.by == "drivers":
+        drivers = calculate_driver_standings(data.results, args.season)
+        rows = [
+            (entry.driver.full_name, entry.points, entry.wins)
+            for entry in drivers
+        ]
+    else:
+        teams = calculate_constructor_standings(data.results, args.season)
+        rows = [(entry.team.name, entry.points, entry.wins) for entry in teams]
+
+    if not rows:
+        raise UsageError(f"no data for season {args.season}")
+
+    rows = rows[: args.top]
+    name_width = max(4, max(len(name) for name, _, _ in rows))
+    print(f"{'Pos':>3}  {'Name':<{name_width}}  {'Points':>6}  {'Wins':>4}")
+    for position, (name, points, wins) in enumerate(rows, start=1):
+        print(f"{position:>3}  {name:<{name_width}}  {points:>6g}  {wins:>4}")
+    if args.by == "constructors" and args.season in CONSTRUCTOR_NOTES:
+        print(f"Note: {CONSTRUCTOR_NOTES[args.season]}")
+    return 0
+
+
 COMMANDS: list[Callable[..., None]] = [
     register_drivers,
     register_teams,
     register_races,
+    register_driver,
     register_standings,
 ]
 """Each command adds a function here that registers its own parser."""

@@ -131,6 +131,32 @@ def test_standings_rejects_unavailable_seasons_and_nonpositive_limits(
     assert message in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("season", "note"),
+    [
+        ("2007", "Note: McLaren was excluded from the official 2007 table"),
+        ("2020", "Note: Racing Point officially has 195 points"),
+    ],
+)
+def test_constructor_standings_note_official_penalties(
+    season: str, note: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    flags = ["standings", "--season", season, "--by", "constructors"]
+    assert main([*flags, "--top", "1"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1].startswith(note)
+
+
+@pytest.mark.parametrize(
+    ("season", "category"),
+    [("2007", "drivers"), ("2020", "drivers"), ("2023", "constructors")],
+)
+def test_standings_without_penalties_print_no_note(
+    season: str, category: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["standings", "--season", season, "--by", category]) == 0
+    assert "Note:" not in capsys.readouterr().out
+
+
 def test_command_runs_with_the_loaded_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -206,3 +232,58 @@ def test_list_rejects_a_season_outside_the_data(
 ) -> None:
     assert main([command, "--season", "2005"]) == 2
     assert "no data for season 2005" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("driver_flags", [["--code", "VER"], ["--id", "831"]])
+def test_driver_prints_the_season_metrics(
+    driver_flags: list[str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", *driver_flags, "--season", "2023"]) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Max Verstappen, 2023",
+        "Races: 22",
+        "Wins: 19",
+        "Podiums: 21",
+        "DNFs: 0",
+        "Points: 575",
+        "Average finish: 1.27",
+        "Win rate: 86.4%",
+        "Podium rate: 95.5%",
+        "DNF rate: 0.0%",
+    ]
+
+
+def test_driver_never_classified_has_no_average_finish(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", "--id", "799", "--season", "2007"]) == 0
+    assert "Average finish: -" in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--id", "843", "--season", "2006"], "no race results for driver"),
+        (["--id", "999999", "--season", "2023"], "unknown driver id"),
+        (["--code", "VER", "--season", "2005"], "no data for season 2005"),
+    ],
+)
+def test_driver_rejects_values_it_cannot_use(
+    flags: list[str],
+    message: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", *flags]) == 2
+    assert message in capsys.readouterr().err
+
+
+def test_driver_requires_a_season(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["driver", "--id", "831"])
+
+    assert exit_info.value.code == 2
+    assert "--season" in capsys.readouterr().err
