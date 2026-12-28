@@ -1,4 +1,4 @@
-"""Driver season metrics and teammate head-to-head comparisons.
+"""Driver season and career metrics and teammate comparisons.
 
 The functions here are pure: they take a list of
 :class:`~f1_championship_analyzer.models.RaceResult` objects, read no
@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from f1_championship_analyzer.models import Driver, RaceResult
+from f1_championship_analyzer.standings import calculate_driver_standings
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,34 @@ class DriverMetrics:
     def dnf_rate(self) -> float:
         """Return the share of races not finished, as a percentage."""
         return 100 * self.dnfs / self.races
+
+
+@dataclass(frozen=True)
+class DriverCareer:
+    """A driver's totals over every season in the data.
+
+    Races, wins, podiums and fastest laps count Grand Prix races only;
+    points also include sprints.
+
+    Attributes:
+        driver: The driver.
+        seasons: Seasons with at least one Grand Prix entry.
+        races: Grand Prix races entered.
+        wins: Race wins.
+        podiums: Race podium finishes.
+        fastest_laps: Races with the fastest lap.
+        points: Points from races and sprints.
+        titles: Championship seasons won, oldest first.
+    """
+
+    driver: Driver
+    seasons: int
+    races: int
+    wins: int
+    podiums: int
+    fastest_laps: int
+    points: float
+    titles: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -134,6 +163,53 @@ def get_driver_metrics(
         dnfs=sum(r.is_dnf() for r in races),
         points=sum(r.points for r in own),
         average_finish=(sum(finishes) / len(finishes) if finishes else None),
+    )
+
+
+def get_driver_career(
+    results: Iterable[RaceResult],
+    driver_id: int,
+    unfinished_seasons: Iterable[int] = (),
+) -> DriverCareer:
+    """Add up a driver's results over all seasons.
+
+    A title is a finished season where the driver is first in the
+    standings. The results alone cannot tell whether a season is over,
+    so the caller names the ones that are not.
+
+    Args:
+        results: Race and sprint results of all drivers, needed for
+            the standings.
+        driver_id: Jolpica id of the driver.
+        unfinished_seasons: Seasons that give no title yet.
+
+    Returns:
+        The driver's :class:`DriverCareer`.
+
+    Raises:
+        ValueError: If the driver has no race result.
+    """
+    results = list(results)
+    own = [r for r in results if r.driver.driver_id == driver_id]
+    races = [result for result in own if not result.is_sprint()]
+    if not races:
+        raise ValueError(f"no race results for driver {driver_id}")
+    seasons = {result.race.season for result in races}
+    titles = tuple(
+        season
+        for season in sorted(seasons - set(unfinished_seasons))
+        if calculate_driver_standings(results, season)[0].driver.driver_id
+        == driver_id
+    )
+    return DriverCareer(
+        driver=races[0].driver,
+        seasons=len(seasons),
+        races=len(races),
+        wins=sum(r.is_win() for r in races),
+        podiums=sum(r.is_podium() for r in races),
+        fastest_laps=sum(r.has_fastest_lap() for r in races),
+        points=sum(r.points for r in own),
+        titles=titles,
     )
 
 

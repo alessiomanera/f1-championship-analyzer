@@ -5,11 +5,13 @@ file from ``data/``.
 """
 
 import datetime
+from dataclasses import replace
 
 import pytest
 
 from f1_championship_analyzer.analytics import (
     compare_drivers,
+    get_driver_career,
     get_driver_metrics,
 )
 from f1_championship_analyzer.models import (
@@ -228,3 +230,62 @@ def test_head_to_head_same_driver_raises(
 ) -> None:
     with pytest.raises(ValueError, match="two different drivers"):
         compare_drivers(teammate_results, 1, 1, 2024)
+
+
+@pytest.fixture
+def career_results() -> list[RaceResult]:
+    """Three seasons of ALPHA against BRAVO; 2024 is won by BRAVO."""
+    r201 = make_race(201, 2022, 1, has_sprint=True)
+    r301 = make_race(301, 2023, 1)
+    r401 = make_race(401, 2024, 1)
+    return [
+        replace(
+            make_result(1, r201, ALPHA, TEAM_T, 1, 25), fastest_lap_rank=1
+        ),
+        replace(
+            make_result(2, r201, ALPHA, TEAM_T, 1, 8, session="sprint"),
+            fastest_lap_rank=1,
+        ),
+        make_result(3, r201, BRAVO, TEAM_T, 2, 18),
+        make_result(4, r301, ALPHA, TEAM_U, 3, 15),
+        make_result(5, r301, BRAVO, TEAM_T, 4, 12),
+        make_result(6, r401, ALPHA, TEAM_U, 2, 18),
+        make_result(7, r401, BRAVO, TEAM_T, 1, 25),
+    ]
+
+
+def test_driver_career_adds_up_all_seasons(
+    career_results: list[RaceResult],
+) -> None:
+    c = get_driver_career(career_results, 1)
+    assert c.driver.driver_id == 1
+    assert (c.seasons, c.races, c.wins, c.podiums) == (3, 3, 1, 3)
+    assert c.points == 66  # 25 + 8 (sprint) + 15 + 18
+
+
+def test_driver_career_counts_grand_prix_fastest_laps_only(
+    career_results: list[RaceResult],
+) -> None:
+    assert get_driver_career(career_results, 1).fastest_laps == 1
+
+
+def test_driver_career_titles_are_seasons_led(
+    career_results: list[RaceResult],
+) -> None:
+    assert get_driver_career(career_results, 1).titles == (2022, 2023)
+    assert get_driver_career(career_results, 2).titles == (2024,)
+
+
+def test_driver_career_gives_no_title_for_an_unfinished_season(
+    career_results: list[RaceResult],
+) -> None:
+    c = get_driver_career(career_results, 2, unfinished_seasons={2024})
+    assert c.titles == ()
+    assert (c.seasons, c.wins, c.points) == (3, 1, 55)
+
+
+def test_driver_career_without_results_raises(
+    career_results: list[RaceResult],
+) -> None:
+    with pytest.raises(ValueError, match="no race results"):
+        get_driver_career(career_results, 99)
