@@ -19,7 +19,10 @@ import sys
 from collections.abc import Callable, Sequence
 
 from f1_championship_analyzer import __version__
-from f1_championship_analyzer.analytics import get_driver_metrics
+from f1_championship_analyzer.analytics import (
+    get_driver_career,
+    get_driver_metrics,
+)
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
 from f1_championship_analyzer.models import Driver
 
@@ -200,21 +203,31 @@ def run_races(data: F1Data, args: argparse.Namespace) -> int:
     return 0
 
 
+UNFINISHED_SEASONS = frozenset({2026})
+"""Seasons the data does not cover to the end, so they give no title."""
+
+
 def register_driver(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
 ) -> None:
-    """Register the driver season summary command."""
-    parser = subparsers.add_parser("driver", help="show one driver's season")
+    """Register the driver season and career command."""
+    parser = subparsers.add_parser(
+        "driver", help="show one driver's season or career"
+    )
     add_driver_arguments(parser)
     parser.add_argument(
-        "--season", type=int, required=True, help="season year"
+        "--season",
+        type=int,
+        help="season year; without it, show the profile and career totals",
     )
     parser.set_defaults(run=run_driver)
 
 
 def run_driver(data: F1Data, args: argparse.Namespace) -> int:
-    """Print one driver's statistics for one season."""
+    """Print one driver's season, or their career without ``--season``."""
     season = args.season
+    if season is None:
+        return print_driver_career(data, find_driver(data, args))
     if not any(race.season == season for race in data.races.values()):
         raise UsageError(f"no data for season {season}")
     driver = find_driver(data, args)
@@ -234,6 +247,34 @@ def run_driver(data: F1Data, args: argparse.Namespace) -> int:
     print(f"Win rate: {metrics.win_rate:.1f}%")
     print(f"Podium rate: {metrics.podium_rate:.1f}%")
     print(f"DNF rate: {metrics.dnf_rate:.1f}%")
+    return 0
+
+
+def print_driver_career(data: F1Data, driver: Driver) -> int:
+    """Print a driver's profile and totals over every season."""
+    try:
+        career = get_driver_career(
+            data.results, driver.driver_id, UNFINISHED_SEASONS
+        )
+    except ValueError as error:
+        raise UsageError(str(error)) from error
+
+    number = driver.permanent_number
+    titles = str(len(career.titles))
+    if career.titles:
+        titles += f" ({', '.join(str(year) for year in career.titles)})"
+    print(driver.full_name)
+    print(f"Code: {driver.code}")
+    print(f"Number: {'-' if number is None else number}")
+    print(f"Date of birth: {driver.date_of_birth}")
+    print(f"Nationality: {driver.nationality}")
+    print(f"Seasons raced: {career.seasons}")
+    print(f"Races: {career.races}")
+    print(f"Wins: {career.wins}")
+    print(f"Podiums: {career.podiums}")
+    print(f"Fastest laps: {career.fastest_laps}")
+    print(f"Points: {career.points:g}")
+    print(f"Championship titles: {titles}")
     return 0
 
 

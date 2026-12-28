@@ -1,5 +1,6 @@
 """Tests for the command-line entry point and its subcommands."""
 
+import csv
 import subprocess
 import sys
 from pathlib import Path
@@ -194,11 +195,63 @@ def test_driver_rejects_values_it_cannot_use(
     assert message in capsys.readouterr().err
 
 
-def test_driver_requires_a_season(
+def read_cleaned(name: str) -> list[dict[str, str]]:
+    path = Path(__file__).resolve().parents[1] / "data" / "cleaned" / name
+    with path.open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def test_driver_without_season_prints_profile_and_career(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    with pytest.raises(SystemExit) as exit_info:
-        main(["driver", "--id", "831"])
+    own = [r for r in read_cleaned("result.csv") if r["driver_id"] == "831"]
+    races = [r for r in own if r["session"] == "race"]
+    finished = [r for r in races if r["is_classified"] == "true"]
+    race_ids = {r["race_id"] for r in races}
+    seasons = {
+        r["season"]
+        for r in read_cleaned("race.csv")
+        if r["race_id"] in race_ids
+    }
+    wins = sum(r["position"] == "1" for r in finished)
+    podiums = sum(int(r["position"]) <= 3 for r in finished)
+    fastest = sum(r["fastest_lap_rank"] == "1" for r in races)
+    points = sum(float(r["points"]) for r in own)
 
-    assert exit_info.value.code == 2
-    assert "--season" in capsys.readouterr().err
+    assert main(["driver", "--id", "831"]) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Max Verstappen",
+        "Code: VER",
+        "Number: 3",
+        "Date of birth: 1997-09-30",
+        "Nationality: Dutch",
+        f"Seasons raced: {len(seasons)}",
+        f"Races: {len(races)}",
+        f"Wins: {wins}",
+        f"Podiums: {podiums}",
+        f"Fastest laps: {fastest}",
+        f"Points: {points:g}",
+        "Championship titles: 4 (2021, 2022, 2023, 2024)",
+    ]
+
+
+def test_driver_career_gives_no_title_for_the_unfinished_season(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", "--id", "863"]) == 0
+    assert "Championship titles: 0" in capsys.readouterr().out.splitlines()
+
+
+def test_driver_without_a_permanent_number_prints_a_dash(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", "--id", "799"]) == 0
+    assert "Number: -" in capsys.readouterr().out.splitlines()
+
+
+def test_driver_career_rejects_an_unknown_driver(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["driver", "--id", "999999"]) == 2
+    assert "unknown driver id" in capsys.readouterr().err
