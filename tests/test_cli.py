@@ -340,3 +340,99 @@ def test_driver_career_rejects_an_unknown_driver(
 ) -> None:
     assert main(["driver", "--id", "999999"]) == 2
     assert "unknown driver id" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("flags", "title", "winner"),
+    [
+        (
+            ["--round", "1"],
+            "2023 Bahrain Grand Prix (round 1), race",
+            "Max Verstappen",
+        ),
+        (
+            ["--round", "4", "--sprint"],
+            "2023 Azerbaijan Grand Prix (round 4), sprint",
+            "Sergio Pérez",
+        ),
+        (
+            ["--round", "4", "--qualifying"],
+            "2023 Azerbaijan Grand Prix (round 4), qualifying",
+            "Charles Leclerc",
+        ),
+    ],
+)
+def test_race_prints_the_session_winner_first(
+    flags: list[str],
+    title: str,
+    winner: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["race", "--season", "2023", *flags]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == title
+    assert lines[1].split()[:3] == ["Pos", "Driver", "Team"]
+    assert lines[2].split()[0] == "1"
+    assert winner in lines[2]
+
+
+def test_race_marks_unclassified_drivers(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["race", "--season", "2023", "--round", "1"]) == 0
+
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert last.split()[0] == "NC"
+    assert last.endswith("Retired")
+
+
+def test_race_qualifying_prints_a_dash_without_a_position(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    flags = ["race", "--season", "2021", "--round", "5", "--qualifying"]
+    assert main(flags) == 0
+
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert last.split()[0] == "-"
+    assert "Mick Schumacher" in last
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--round", "1"], "--season"),
+        (["--season", "2023"], "--round"),
+        (["--season", "2023", "--round", "one"], "invalid int value"),
+        (
+            ["--season", "2023", "--round", "4", "--sprint", "--qualifying"],
+            "not allowed with argument",
+        ),
+    ],
+)
+def test_race_rejects_malformed_arguments(
+    flags: list[str], message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["race", *flags])
+
+    assert exit_info.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--season", "2005", "--round", "1"], "no data for season 2005"),
+        (["--season", "2023", "--round", "30"], "no round 30 in season 2023"),
+        (
+            ["--season", "2023", "--round", "1", "--sprint"],
+            "the 2023 Bahrain Grand Prix (round 1) had no sprint",
+        ),
+    ],
+)
+def test_race_rejects_values_it_cannot_use(
+    flags: list[str], message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["race", *flags]) == 2
+    assert message in capsys.readouterr().err
