@@ -38,7 +38,9 @@ uv run f1cli --help
 uv run python main.py --help
 ```
 
-To try the PNG-to-ASCII converter on a sample photo, run `uv run python -m f1_championship_analyzer.frontend.PNG_to_ASCII.PNG_to_ASCII`; pass a PNG path to convert another picture, `--orientation portrait` or `landscape` to change the shape, and `--output art.txt` to save the result.
+To try the image-to-ASCII converter on a sample photo, run `uv run python -m f1_championship_analyzer.frontend.PNG_to_ASCII.all_to_ascii`; pass a PNG or JPEG path to convert another picture, `--orientation portrait` or `landscape` to change the shape, and `--output art.txt` to save the result.
+
+The art is stored in `data/ASCII/`, keyed by the ids of `data/cleaned/`. To add or update pictures, name each image with its id first (`830_carlos_sainz.png`, `ITA_italy.png`), put it in the folder of its category and run `uv run python -m f1_championship_analyzer.frontend.PNG_to_ASCII.ascii_categories_runner --overwrite`: ids with an image are updated and the other rows stay. An image that cannot be read is logged and skipped.
 
 Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff check .`, `uv run ruff format --check .`, `uv run python -m pycodestyle main.py src tests scripts/check.py` and `uv run pytest` in that order, and stops at the first failure).
 
@@ -67,11 +69,12 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   analytics.py                  driver season metrics and teammate head-to-head
   loader.py                     reads data/cleaned/ into linked domain objects
   standings.py                  driver and constructor standings with countback
-  frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
-  frontend/examples_images/     sample driver photos for the converter
+  ascii_art.py                  finds the stored ASCII art of an id
+  frontend/PNG_to_ASCII/        image-to-ASCII converters and CSV export (uses pillow)
+  frontend/*_images/            sample images: drivers, circuits, flags and logos
 tests/                          pytest tests
 docs/                           design notes, such as the CLI input tree
-data/                           CSV data: raw/ (Jolpica), manual/, cleaned/
+data/                           CSV data: raw/ (Jolpica), manual/, cleaned/, ASCII/ (art by id)
 scripts/check.py                runs lint, format, pycodestyle and pytest
 scripts/clean_data.py           rebuilds data/cleaned/ from data/raw/ and data/manual/
 tools/                          the first cleaning notebook, kept as a record (not run)

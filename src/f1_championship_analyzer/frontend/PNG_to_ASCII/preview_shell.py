@@ -36,7 +36,7 @@ def preview_category(
     """Print ASCII preview(s) for a category without writing any CSV."""
     orientation = orientation_override or spec.orientation
     if not spec.images_dir.is_dir():
-        print(f"[{spec.name}] cartella mancante: {spec.images_dir}")
+        print(f"[{spec.name}] folder missing: {spec.images_dir}")
         return
 
     files = sorted(
@@ -49,7 +49,7 @@ def preview_category(
         key=lambda path: path.name.casefold(),
     )
     if not files:
-        print(f"[{spec.name}] nessuna immagine trovata in {spec.images_dir}")
+        print(f"[{spec.name}] no image found in {spec.images_dir}")
         return
 
     targets = files if all_images else files[:1]
