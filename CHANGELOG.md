@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - CLI lists for drivers, teams and races (#68). Drivers can be filtered by season. Races are listed by round for the requested season, with sprint weekends marked. Tests in `tests/test_cli.py`.
 - `f1cli driver --id ID --season YEAR` (or `--code XXX`) prints one driver's season: races, wins, podiums, DNFs, points, average finish and the win, podium and DNF rates (#60). Tests in `tests/test_cli.py`.
 - `f1cli standings` (#59) prints driver or constructor championship positions, names, points and wins for one season. Use `--top N` to limit the number of rows. The 2007 and 2020 constructor tables end with a note, because championship penalties make the official table differ from the sum of the points. Tests in `tests/test_cli.py`.
+- `f1cli driver --id ID` without `--season` prints the driver's profile and career totals, including championship titles; 2026 gives no title because the data does not cover it to the end (#69). `get_driver_career()` in `analytics.py` adds up the results. Tests in `tests/test_analytics.py` and `tests/test_cli.py`.
 
 ### Changed
 
