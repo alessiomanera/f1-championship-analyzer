@@ -13,6 +13,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - `f1cli driver --id ID --season YEAR` (or `--code XXX`) prints one driver's season: races, wins, podiums, DNFs, points, average finish and the win, podium and DNF rates (#60). Tests in `tests/test_cli.py`.
 - `f1cli standings` (#59) prints driver or constructor championship positions, names, points and wins for one season. Use `--top N` to limit the number of rows. The 2007 and 2020 constructor tables end with a note, because championship penalties make the official table differ from the sum of the points. Tests in `tests/test_cli.py`.
 - `f1cli driver --id ID` without `--season` prints the driver's profile and career totals, including championship titles; 2026 gives no title because the data does not cover it to the end (#69). `get_driver_career()` in `analytics.py` adds up the results. Tests in `tests/test_analytics.py` and `tests/test_cli.py`.
+- `f1cli race --season YEAR --round N` (#62) prints one Grand Prix classification: position (`NC` if not classified), driver, team, points and finish status. `--sprint` shows the sprint and `--qualifying` the qualifying order with the last stage reached; the two flags use `action="store_const"` into one `session` value, so at most one can be given. A round that does not exist, or `--sprint` on a weekend without a sprint, exits with code 2. The new module `classification.py` returns the ordered results. Tests in `tests/test_classification.py` and `tests/test_cli.py`.
 
 ### Changed
 
