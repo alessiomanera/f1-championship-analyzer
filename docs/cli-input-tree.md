@@ -9,7 +9,7 @@ f1cli                         prints the help (#58)
 f1cli menu                    interactive menu (#71)
 ├── Drivers
 │   ├── List all drivers          f1cli drivers [--season YEAR]  (#68)
-│   ├── Championship standings    f1cli standings --by drivers --season YEAR  (#59)
+│   ├── Championship standings    f1cli standings --by drivers --season YEAR [--top N]  (#59)
 │   └── Pick a driver             f1cli driver --id ID  (ASCII portrait #65, #73; profile #69)
 │       ├── Season summary        f1cli driver --id ID --season YEAR  (#60)
 │       ├── Teammate comparison   f1cli compare --driver1 ID --driver2 ID --season YEAR  (#61)
@@ -17,7 +17,7 @@ f1cli menu                    interactive menu (#71)
 │       └── Back
 ├── Constructors
 │   ├── List all teams            f1cli teams  (#68)
-│   ├── Championship standings    f1cli standings --by constructors --season YEAR  (#59)
+│   ├── Championship standings    f1cli standings --by constructors --season YEAR [--top N]  (#59)
 │   └── Pick a team               f1cli team --id ID  (profile #70; logo later #66, #75)
 │       └── Back
 ├── Races
@@ -50,6 +50,7 @@ ids and rounds are checked in the code against the loaded data.
 | `races` | `--season` | yes | a year in the data | Season whose races are listed |
 | `standings` | `--by` | yes | `choices=["drivers", "constructors"]` | Rank drivers or constructors |
 | `standings` | `--season` | yes | a year in the data | Season of the championship |
+| `standings` | `--top` | no | a positive integer, default all rows | Show only the first N positions |
 | `driver` | `--id` | yes, unless `--code` | a driver id | Driver id, as printed by `f1cli drivers` |
 | `driver` | `--code` | yes, unless `--id` | three letters, needs `--season` | Driver code, such as VER (codes are not unique) |
 | `driver` | `--season` | no | a year in the data | Season summary; without it, the career profile |
