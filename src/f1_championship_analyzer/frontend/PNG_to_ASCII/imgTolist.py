@@ -11,7 +11,7 @@ def image_to_grayscale_matrix(image: Image.Image) -> List[List[int]]:
     rgba_image = image.convert("RGBA")
     background = Image.new("RGBA", rgba_image.size, (255, 255, 255, 255))
     grayscale = Image.alpha_composite(background, rgba_image).convert("L")
-    pixels = list(grayscale.getdata())
+    pixels = list(grayscale.get_flattened_data())
     width, height = grayscale.size
 
     matrix = []

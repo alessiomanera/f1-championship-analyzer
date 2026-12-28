@@ -1,6 +1,8 @@
 """Prepare an image for ASCII output by cropping it to a selected
 orientation."""
 
+from typing import Literal
+
 from PIL import Image, ImageOps
 
 ORIENTATIONS = {
@@ -9,18 +11,50 @@ ORIENTATIONS = {
     "landscape": (2.0, (80, 40)),
 }
 
+FitMode = Literal["crop", "contain"]
+ASCII_CELL_WIDTH_TO_HEIGHT = 0.5
+
 
 def prepare_image(
-    image: Image.Image, orientation: str = "square"
+    image: Image.Image,
+    orientation: str = "square",
+    *,
+    target_size: tuple[int, int] | None = None,
+    fit: FitMode = "crop",
 ) -> Image.Image:
-    """Center-crop an image to the selected orientation and resize it."""
+    """Crop or contain an image, then resize it for ASCII output."""
     if orientation not in ORIENTATIONS:
         raise ValueError(
             "orientation must be 'square', 'portrait', or 'landscape'"
         )
+    if fit not in ("crop", "contain"):
+        raise ValueError("fit must be 'crop' or 'contain'")
+
+    target_ratio, default_size = ORIENTATIONS[orientation]
+    output_size = default_size if target_size is None else target_size
+    if any(dimension <= 0 for dimension in output_size):
+        raise ValueError("target_size dimensions must be positive")
 
     image = ImageOps.exif_transpose(image).convert("RGB")
-    target_ratio, output_size = ORIENTATIONS[orientation]
+
+    if fit == "contain":
+        # Terminal characters are roughly twice as tall as they are wide.
+        corrected_width = round(image.width / ASCII_CELL_WIDTH_TO_HEIGHT)
+        corrected = image.resize(
+            (corrected_width, image.height),
+            Image.Resampling.LANCZOS,
+        )
+        fitted = ImageOps.contain(
+            corrected,
+            output_size,
+            method=Image.Resampling.LANCZOS,
+        )
+        canvas = Image.new("RGB", output_size, "white")
+        left = (output_size[0] - fitted.width) // 2
+        top = (output_size[1] - fitted.height) // 2
+        canvas.paste(fitted, (left, top))
+        return canvas
+
     width, height = image.size
     image_ratio = width / height
 
