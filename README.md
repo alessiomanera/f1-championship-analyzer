@@ -48,6 +48,8 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff ch
 
 Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX`. A code alone is not always unique (`VER` is both Vergne and Verstappen), so add `--season YEAR` or use `--id`. A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
 
+The opening animation for the interactive menu is ready in `intro.py` (start lights, a car and the title, about two seconds); the menu will play it once it exists (#71). To see it now, in a terminal at least 76 columns wide: `uv run python -c "from f1_championship_analyzer.intro import play_intro; play_intro()"`.
+
 | Example | Output |
 | --- | --- |
 | `uv run f1cli drivers` | Driver IDs, codes, names and nationalities, sorted by last name |
@@ -67,6 +69,7 @@ src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
   analytics.py                  driver season metrics and teammate head-to-head
   loader.py                     reads data/cleaned/ into linked domain objects
+  intro.py                      opening animation for the interactive menu
   standings.py                  driver and constructor standings with countback
   frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
   frontend/examples_images/     sample driver photos for the converter
