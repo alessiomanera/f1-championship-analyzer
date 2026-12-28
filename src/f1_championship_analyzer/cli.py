@@ -25,6 +25,10 @@ from f1_championship_analyzer.analytics import (
 )
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
 from f1_championship_analyzer.models import Driver
+from f1_championship_analyzer.standings import (
+    calculate_constructor_standings,
+    calculate_driver_standings,
+)
 
 
 class UsageError(Exception):
@@ -278,10 +282,68 @@ def print_driver_career(data: F1Data, driver: Driver) -> int:
     return 0
 
 
+CONSTRUCTOR_NOTES = {
+    2007: "McLaren was excluded from the official 2007 table; "
+    "Ferrari is the champion.",
+    2020: "Racing Point officially has 195 points after a 15-point "
+    "penalty, so McLaren is third.",
+}
+"""Seasons whose official constructor table differs from the points sum."""
+
+
+def register_standings(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the championship standings command."""
+    parser = subparsers.add_parser("standings", help="show season standings")
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.add_argument(
+        "--by",
+        choices=["drivers", "constructors"],
+        required=True,
+        help="rank drivers or constructors",
+    )
+    parser.add_argument(
+        "--top", type=int, metavar="N", help="show only the first N positions"
+    )
+    parser.set_defaults(run=run_standings)
+
+
+def run_standings(data: F1Data, args: argparse.Namespace) -> int:
+    """Print the ranked drivers or constructors for the requested season."""
+    if args.top is not None and args.top < 1:
+        raise UsageError("--top must be positive")
+
+    if args.by == "drivers":
+        drivers = calculate_driver_standings(data.results, args.season)
+        rows = [
+            (entry.driver.full_name, entry.points, entry.wins)
+            for entry in drivers
+        ]
+    else:
+        teams = calculate_constructor_standings(data.results, args.season)
+        rows = [(entry.team.name, entry.points, entry.wins) for entry in teams]
+
+    if not rows:
+        raise UsageError(f"no data for season {args.season}")
+
+    rows = rows[: args.top]
+    name_width = max(4, max(len(name) for name, _, _ in rows))
+    print(f"{'Pos':>3}  {'Name':<{name_width}}  {'Points':>6}  {'Wins':>4}")
+    for position, (name, points, wins) in enumerate(rows, start=1):
+        print(f"{position:>3}  {name:<{name_width}}  {points:>6g}  {wins:>4}")
+    if args.by == "constructors" and args.season in CONSTRUCTOR_NOTES:
+        print(f"Note: {CONSTRUCTOR_NOTES[args.season]}")
+    return 0
+
+
 COMMANDS: list[Callable[..., None]] = [
     register_drivers,
     register_teams,
     register_races,
     register_driver,
+    register_standings,
 ]
 """Each command adds a function here that registers its own parser."""
