@@ -116,6 +116,8 @@ The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch workflow, commit style and review process, and [AGENTS.md](AGENTS.md) for the shared project rules.
 
+The plan and the style of the exam slides are in [docs/presentation.md](docs/presentation.md).
+
 ## License
 
 The source code is licensed under the GNU General Public License v3.0; see [LICENSE](LICENSE). Third-party data in `data/` keeps its own licence, stated in `data/README.md`.
