@@ -340,3 +340,47 @@ def test_driver_career_rejects_an_unknown_driver(
 ) -> None:
     assert main(["driver", "--id", "999999"]) == 2
     assert "unknown driver id" in capsys.readouterr().err
+
+
+def test_team_prints_profile_and_totals(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    own = [r for r in read_cleaned("result.csv") if r["team_id"] == "6"]
+    races = [r for r in own if r["session"] == "race"]
+    finished = [r for r in races if r["is_classified"] == "true"]
+    race_ids = {r["race_id"] for r in races}
+    seasons = {
+        r["season"]
+        for r in read_cleaned("race.csv")
+        if r["race_id"] in race_ids
+    }
+    wins = sum(r["position"] == "1" for r in finished)
+    podiums = sum(int(r["position"]) <= 3 for r in finished)
+
+    assert main(["team", "--id", "6"]) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Ferrari",
+        "Nationality: Italian",
+        f"Seasons raced: {len(seasons)}",
+        f"Races: {len(race_ids)}",
+        f"Wins: {wins}",
+        f"Podiums: {podiums}",
+        "Best championship position: 1",
+    ]
+
+
+def test_team_notes_the_official_penalty(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["team", "--id", "208"]) == 0
+    out = capsys.readouterr().out
+    assert "Best championship position: 3" in out
+    assert "Note: Racing Point officially" in out
+
+
+def test_team_rejects_an_unknown_id(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["team", "--id", "999999"]) == 2
+    assert "unknown team id" in capsys.readouterr().err
