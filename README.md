@@ -48,6 +48,8 @@ Run all checks with `uv run python scripts/check.py` (which runs `uv run ruff ch
 
 Commands that take a driver use the same options: `--id ID` (the driver id, listed by `f1cli drivers`) or `--code XXX`. A code alone is not always unique (`VER` is both Vergne and Verstappen), so add `--season YEAR` or use `--id`. A value that cannot be used prints `f1cli: error: ...` and exits with code 2.
 
+The opening animation for the interactive menu is ready in `intro.py` (start lights, a car and the title, about two seconds); the menu will play it once it exists (#71). To see it now, in a terminal at least 76 columns wide: `uv run python -c "from f1_championship_analyzer.intro import play_intro; play_intro()"`.
+
 | Example | Output |
 | --- | --- |
 | `uv run f1cli drivers` | Driver IDs, codes, names and nationalities, sorted by last name |
@@ -59,6 +61,7 @@ Commands that take a driver use the same options: `--id ID` (the driver id, list
 | `uv run f1cli driver --id 831` | One driver's profile (name, code, number, date of birth, nationality) and totals over all seasons since 2006: seasons, races, wins, podiums, fastest laps, points and championship titles (none for 2026, which the data does not cover to the end) |
 | `uv run f1cli standings --season 2023 --by drivers --top 5` | The top five drivers with position, points and wins; without `--top`, the full table |
 | `uv run f1cli standings --season 2023 --by constructors` | The same table for teams; for 2007 and 2020 a note explains how the official table differs |
+| `uv run f1cli race --season 2023 --round 1` | One Grand Prix classification: position (`NC` if not classified), driver, team, points and finish status; `--sprint` shows the sprint instead, `--qualifying` the qualifying order with the last stage reached |
 
 ## Project layout
 
@@ -67,7 +70,9 @@ main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
   analytics.py                  driver season metrics and teammate head-to-head
+  classification.py             race, sprint and qualifying order of one Grand Prix
   loader.py                     reads data/cleaned/ into linked domain objects
+  intro.py                      opening animation for the interactive menu
   standings.py                  driver and constructor standings with countback
   frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
   frontend/examples_images/     sample driver photos for the converter
@@ -116,6 +121,8 @@ The Jolpica data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch workflow, commit style and review process, and [AGENTS.md](AGENTS.md) for the shared project rules.
+
+The plan and the style of the exam slides are in [docs/presentation.md](docs/presentation.md).
 
 ## License
 

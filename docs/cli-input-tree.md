@@ -23,9 +23,9 @@ f1cli menu                    interactive menu (#71)
 ├── Races
 │   ├── Pick a season             f1cli races --season YEAR  (#68)
 │   └── Pick a race               f1cli race --season YEAR --round N
-│       ├── Race classification   --session race  (#62)
-│       ├── Sprint classification --session sprint  (#62)
-│       ├── Qualifying order      --session qualifying  (#62)
+│       ├── Race classification   (no flag, the default)  (#62)
+│       ├── Sprint classification --sprint  (#62)
+│       ├── Qualifying order      --qualifying  (#62)
 │       ├── Circuit details       name, locality, country (#66, #75)
 │       └── Back
 └── Quit
@@ -57,7 +57,7 @@ ids and rounds are checked in the code against the loaded data.
 | `compare` | `--driver1`, `--driver2` | yes | two driver ids | The two teammates to compare |
 | `compare` | `--season` | yes | a year in the data | Season in which they were teammates |
 | `race` | `--season`, `--round` | yes | a year, a round number | Which Grand Prix to show |
-| `race` | `--session` | no | `choices=["race", "sprint", "qualifying"]`, default `race` | Which classification to show |
+| `race` | `--sprint`, `--qualifying` | no, at most one | `action="store_const"` into `dest="session"`, default `race` | Show the sprint classification or the qualifying order instead of the race |
 
 Open decision for the team: how a driver is named on the command line
 (an id, or a code plus `--season`), see #58.

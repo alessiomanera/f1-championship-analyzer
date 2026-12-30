@@ -24,8 +24,13 @@ from f1_championship_analyzer.analytics import (
     get_driver_metrics,
     get_team_career,
 )
+from f1_championship_analyzer.classification import (
+    find_race,
+    get_classification,
+    get_qualifying_order,
+)
 from f1_championship_analyzer.loader import DataError, F1Data, load_data
-from f1_championship_analyzer.models import Driver
+from f1_championship_analyzer.models import Driver, RaceResult
 from f1_championship_analyzer.standings import (
     calculate_constructor_standings,
     calculate_driver_standings,
@@ -341,6 +346,12 @@ def run_standings(data: F1Data, args: argparse.Namespace) -> int:
 
 
 TEAM_NOTES = {
+    192: "BMW Sauber officially finished second in 2007, not third, "
+    "because McLaren was excluded.",
+    193: "Super Aguri officially finished ninth in 2007, not tenth, "
+    "because McLaren was excluded.",
+    197: "Spyker officially finished tenth in 2007, not eleventh, "
+    "because McLaren was excluded.",
     208: "Racing Point officially finished fourth in 2020, not third, "
     "after a 15-point penalty.",
 }
@@ -384,6 +395,107 @@ def run_team(data: F1Data, args: argparse.Namespace) -> int:
     return 0
 
 
+def register_race(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the command that shows one Grand Prix.
+
+    ``--sprint`` and ``--qualifying`` store a constant into the same
+    ``session`` value, so at most one of them can be given and the
+    race classification is the default.
+    """
+    parser = subparsers.add_parser(
+        "race", help="show the classification of one Grand Prix"
+    )
+    parser.add_argument(
+        "--season", type=int, required=True, help="season year"
+    )
+    parser.add_argument(
+        "--round",
+        type=int,
+        required=True,
+        help="round number, as listed by f1cli races",
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--sprint",
+        action="store_const",
+        dest="session",
+        const="sprint",
+        help="show the sprint classification instead of the race",
+    )
+    group.add_argument(
+        "--qualifying",
+        action="store_const",
+        dest="session",
+        const="qualifying",
+        help="show the qualifying order instead of the race",
+    )
+    parser.set_defaults(run=run_race, session="race")
+
+
+def run_race(data: F1Data, args: argparse.Namespace) -> int:
+    """Print the race, sprint or qualifying order of one Grand Prix."""
+    season = args.season
+    if not any(race.season == season for race in data.races.values()):
+        raise UsageError(f"no data for season {season}")
+    race = find_race(data.races.values(), season, args.round)
+    if race is None:
+        raise UsageError(f"no round {args.round} in season {season}")
+    if args.session == "sprint" and not race.has_sprint:
+        raise UsageError(f"the {race} had no sprint")
+
+    print(f"{race}, {args.session}")
+    if args.session == "qualifying":
+        print_qualifying(get_qualifying_order(data.results, race))
+    else:
+        print_classification(
+            get_classification(data.results, race, args.session)
+        )
+    return 0
+
+
+def print_classification(results: list[RaceResult]) -> None:
+    """Print position, driver, team, points and status of each result.
+
+    A driver who was not classified gets ``NC`` instead of a number.
+    """
+    driver_width = max(6, *(len(r.driver.full_name) for r in results))
+    team_width = max(4, *(len(r.team.name) for r in results))
+    print(
+        f"{'Pos':>3}  {'Driver':<{driver_width}}  "
+        f"{'Team':<{team_width}}  {'Points':>6}  Status"
+    )
+    for result in results:
+        place = str(result.position) if result.is_classified else "NC"
+        print(
+            f"{place:>3}  {result.driver.full_name:<{driver_width}}  "
+            f"{result.team.name:<{team_width}}  {result.points:>6g}  "
+            f"{result.status}"
+        )
+
+
+def print_qualifying(results: list[RaceResult]) -> None:
+    """Print qualifying position, driver, team and last stage reached.
+
+    A missing position or stage is printed as ``-``.
+    """
+    driver_width = max(6, *(len(r.driver.full_name) for r in results))
+    team_width = max(4, *(len(r.team.name) for r in results))
+    print(
+        f"{'Pos':>3}  {'Driver':<{driver_width}}  "
+        f"{'Team':<{team_width}}  Stage"
+    )
+    for result in results:
+        position = result.qualifying_position
+        place = "-" if position is None else str(position)
+        print(
+            f"{place:>3}  {result.driver.full_name:<{driver_width}}  "
+            f"{result.team.name:<{team_width}}  "
+            f"{result.qualifying_stage or '-'}"
+        )
+
+
 COMMANDS: list[Callable[..., None]] = [
     register_drivers,
     register_teams,
@@ -391,5 +503,6 @@ COMMANDS: list[Callable[..., None]] = [
     register_driver,
     register_standings,
     register_team,
+    register_race,
 ]
 """Each command adds a function here that registers its own parser."""
