@@ -58,6 +58,7 @@ Commands that take a driver use the same options: `--id ID` (the driver id, list
 | `uv run f1cli driver --id 831` | One driver's profile (name, code, number, date of birth, nationality) and totals over all seasons since 2006: seasons, races, wins, podiums, fastest laps, points and championship titles (none for 2026, which the data does not cover to the end) |
 | `uv run f1cli standings --season 2023 --by drivers --top 5` | The top five drivers with position, points and wins; without `--top`, the full table |
 | `uv run f1cli standings --season 2023 --by constructors` | The same table for teams; for 2007 and 2020 a note explains how the official table differs |
+| `uv run f1cli race --season 2023 --round 1` | One Grand Prix classification: position (`NC` if not classified), driver, team, points and finish status; `--sprint` shows the sprint instead, `--qualifying` the qualifying order with the last stage reached |
 
 ## Project layout
 
@@ -66,6 +67,7 @@ main.py                         thin root entry point calling f1cli
 src/f1_championship_analyzer/   the package (cli.py holds the f1cli command)
   models/                       domain classes: Driver, Team, Circuit, Race, RaceResult
   analytics.py                  driver season metrics and teammate head-to-head
+  classification.py             race, sprint and qualifying order of one Grand Prix
   loader.py                     reads data/cleaned/ into linked domain objects
   standings.py                  driver and constructor standings with countback
   frontend/PNG_to_ASCII/        PNG-to-ASCII converter for driver pictures (uses pillow)
