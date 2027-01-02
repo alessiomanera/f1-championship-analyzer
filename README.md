@@ -55,6 +55,7 @@ The opening animation for the interactive menu is ready in `intro.py` (start lig
 | `uv run f1cli drivers` | Driver IDs, codes, names and nationalities, sorted by last name |
 | `uv run f1cli drivers --season 2023` | The same fields for drivers with a result in 2023 |
 | `uv run f1cli teams` | IDs, names and nationalities of all teams |
+| `uv run f1cli team --id 6` | One team's totals over all seasons since 2006: name, nationality, seasons raced, races, wins, podiums and best championship position (2026 included, though not over) |
 | `uv run f1cli races --season 2023` | Round, race name, date and circuit in round order, with sprint weekends marked |
 | `uv run f1cli driver --code VER --season 2023` | One driver's season: races, wins, podiums, DNFs, points, average finish and the win, podium and DNF rates (`--id ID` works too) |
 | `uv run f1cli driver --id 831` | One driver's profile (name, code, number, date of birth, nationality) and totals over all seasons since 2006: seasons, races, wins, podiums, fastest laps, points and championship titles (none for 2026, which the data does not cover to the end) |

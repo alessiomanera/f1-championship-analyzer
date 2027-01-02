@@ -1,4 +1,4 @@
-"""Driver season and career metrics and teammate comparisons.
+"""Driver and team statistics and teammate comparisons.
 
 The functions here are pure: they take a list of
 :class:`~f1_championship_analyzer.models.RaceResult` objects, read no
@@ -11,8 +11,11 @@ A driver "did not finish" (DNF) when the result is not classified, see
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from f1_championship_analyzer.models import Driver, RaceResult
-from f1_championship_analyzer.standings import calculate_driver_standings
+from f1_championship_analyzer.models import Driver, RaceResult, Team
+from f1_championship_analyzer.standings import (
+    calculate_constructor_standings,
+    calculate_driver_standings,
+)
 
 
 @dataclass(frozen=True)
@@ -85,6 +88,32 @@ class DriverCareer:
     fastest_laps: int
     points: float
     titles: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class TeamCareer:
+    """A team's totals over every season in the data.
+
+    Races, wins and podiums count Grand Prix races only. A race counts
+    once, however many cars the team entered; wins and podiums count
+    each car.
+
+    Attributes:
+        team: The team.
+        seasons: Seasons with at least one Grand Prix entry.
+        races: Grand Prix races entered.
+        wins: Race wins.
+        podiums: Race podium finishes.
+        best_position: Best place in the constructor standings,
+            including a season that is still running.
+    """
+
+    team: Team
+    seasons: int
+    races: int
+    wins: int
+    podiums: int
+    best_position: int
 
 
 @dataclass(frozen=True)
@@ -210,6 +239,46 @@ def get_driver_career(
         fastest_laps=sum(r.has_fastest_lap() for r in races),
         points=sum(r.points for r in own),
         titles=titles,
+    )
+
+
+def get_team_career(results: Iterable[RaceResult], team_id: int) -> TeamCareer:
+    """Add up a team's results over all seasons.
+
+    Args:
+        results: Race and sprint results of all teams, needed for the
+            standings.
+        team_id: Jolpica id of the team.
+
+    Returns:
+        The team's :class:`TeamCareer`.
+
+    Raises:
+        ValueError: If the team has no race result.
+    """
+    results = list(results)
+    races = [
+        result
+        for result in results
+        if result.team.team_id == team_id and not result.is_sprint()
+    ]
+    if not races:
+        raise ValueError(f"no race results for team {team_id}")
+    team = races[0].team
+    seasons = {result.race.season for result in races}
+    positions = []
+    for season in seasons:
+        standings = calculate_constructor_standings(results, season)
+        for position, entry in enumerate(standings, start=1):
+            if entry.team == team:
+                positions.append(position)
+    return TeamCareer(
+        team=team,
+        seasons=len(seasons),
+        races=len({result.race.race_id for result in races}),
+        wins=sum(r.is_win() for r in races),
+        podiums=sum(r.is_podium() for r in races),
+        best_position=min(positions),
     )
 
 

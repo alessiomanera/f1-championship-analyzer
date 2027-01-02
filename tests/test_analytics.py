@@ -13,6 +13,7 @@ from f1_championship_analyzer.analytics import (
     compare_drivers,
     get_driver_career,
     get_driver_metrics,
+    get_team_career,
 )
 from f1_championship_analyzer.models import (
     Circuit,
@@ -289,3 +290,32 @@ def test_driver_career_without_results_raises(
 ) -> None:
     with pytest.raises(ValueError, match="no race results"):
         get_driver_career(career_results, 99)
+
+
+def test_team_career_counts_one_race_for_two_cars(
+    career_results: list[RaceResult],
+) -> None:
+    c = get_team_career(career_results, 10)
+    assert c.team == TEAM_T
+    assert (c.seasons, c.races) == (3, 3)  # four race results, three races
+    assert (c.wins, c.podiums) == (2, 3)  # the sprint win does not count
+    assert c.best_position == 1
+
+
+def test_team_career_best_position_is_the_highest_rank() -> None:
+    first = make_race(201, 2022, 1)
+    second = make_race(301, 2023, 1)
+    results = [
+        make_result(1, first, ALPHA, TEAM_U, 1, 25),
+        make_result(2, first, BRAVO, TEAM_T, 2, 18),
+        make_result(3, second, ALPHA, TEAM_U, 1, 25),
+        make_result(4, second, BRAVO, TEAM_T, 3, 15),
+    ]
+    assert get_team_career(results, 10).best_position == 2
+
+
+def test_team_career_without_results_raises(
+    career_results: list[RaceResult],
+) -> None:
+    with pytest.raises(ValueError, match="no race results"):
+        get_team_career(career_results, 99)

@@ -22,6 +22,7 @@ from f1_championship_analyzer import __version__
 from f1_championship_analyzer.analytics import (
     get_driver_career,
     get_driver_metrics,
+    get_team_career,
 )
 from f1_championship_analyzer.classification import (
     find_race,
@@ -344,6 +345,56 @@ def run_standings(data: F1Data, args: argparse.Namespace) -> int:
     return 0
 
 
+TEAM_NOTES = {
+    192: "BMW Sauber officially finished second in 2007, not third, "
+    "because McLaren was excluded.",
+    193: "Super Aguri officially finished ninth in 2007, not tenth, "
+    "because McLaren was excluded.",
+    197: "Spyker officially finished tenth in 2007, not eleventh, "
+    "because McLaren was excluded.",
+    208: "Racing Point officially finished fourth in 2020, not third, "
+    "after a 15-point penalty.",
+}
+"""Teams whose official best position differs from the points sum."""
+
+
+def register_team(
+    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    """Register the command that shows one team."""
+    parser = subparsers.add_parser(
+        "team", help="show one team's totals over all seasons"
+    )
+    parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="team id, as printed by f1cli teams",
+    )
+    parser.set_defaults(run=run_team)
+
+
+def run_team(data: F1Data, args: argparse.Namespace) -> int:
+    """Print one team's profile and totals over every season."""
+    if args.id not in data.teams:
+        raise UsageError(f"unknown team id: {args.id}")
+    try:
+        career = get_team_career(data.results, args.id)
+    except ValueError as error:
+        raise UsageError(str(error)) from error
+
+    print(career.team.name)
+    print(f"Nationality: {career.team.nationality}")
+    print(f"Seasons raced: {career.seasons}")
+    print(f"Races: {career.races}")
+    print(f"Wins: {career.wins}")
+    print(f"Podiums: {career.podiums}")
+    print(f"Best championship position: {career.best_position}")
+    if args.id in TEAM_NOTES:
+        print(f"Note: {TEAM_NOTES[args.id]}")
+    return 0
+
+
 def register_race(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
 ) -> None:
@@ -451,6 +502,7 @@ COMMANDS: list[Callable[..., None]] = [
     register_races,
     register_driver,
     register_standings,
+    register_team,
     register_race,
 ]
 """Each command adds a function here that registers its own parser."""
