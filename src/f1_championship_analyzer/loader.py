@@ -1,6 +1,6 @@
 """Load ``data/cleaned/`` into the domain classes of :mod:`.models`.
 
-The loader is the only part of the package that reads CSV files. It
+The loader is the only part of the package that reads these files. It
 uses the standard library :mod:`csv` module, turns each cell into the
 right Python type (empty cells become ``None``) and links the objects
 by id: each race gets its :class:`Circuit`, and each result gets its

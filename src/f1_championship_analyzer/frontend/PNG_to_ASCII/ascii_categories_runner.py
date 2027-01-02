@@ -21,6 +21,7 @@ class CategorySpec:
     name: str
     images_dir: Path
     output_csv: Path
+    id_column: str
     orientation: str
     target_size: tuple[int, int]
     fit: str
@@ -31,6 +32,7 @@ CATEGORIES: dict[str, CategorySpec] = {
         name="drivers",
         images_dir=FRONTEND_DIR / "drivers_images",
         output_csv=ASCII_DATA_DIR / "driver_ascii_matrices.csv",
+        id_column="driver_id",
         orientation="square",
         target_size=(80, 40),
         fit="crop",
@@ -39,6 +41,7 @@ CATEGORIES: dict[str, CategorySpec] = {
         name="circuits",
         images_dir=FRONTEND_DIR / "circuits_images",
         output_csv=ASCII_DATA_DIR / "circuit_ascii_matrices.csv",
+        id_column="circuit_id",
         orientation="landscape",
         target_size=(120, 48),
         fit="contain",
@@ -47,6 +50,7 @@ CATEGORIES: dict[str, CategorySpec] = {
         name="flags",
         images_dir=FRONTEND_DIR / "flags_images",
         output_csv=ASCII_DATA_DIR / "flag_ascii_matrices.csv",
+        id_column="country_code",
         orientation="square",
         target_size=(72, 24),
         fit="contain",
@@ -55,6 +59,7 @@ CATEGORIES: dict[str, CategorySpec] = {
         name="logos",
         images_dir=FRONTEND_DIR / "logos_images",
         output_csv=ASCII_DATA_DIR / "logo_ascii_matrices.csv",
+        id_column="team_id",
         orientation="square",
         target_size=(60, 40),
         fit="contain",
@@ -82,6 +87,7 @@ def run_categories(
         csv_path = export_matrices_to_csv(
             images_dir=spec.images_dir,
             output_csv=spec.output_csv,
+            id_column=spec.id_column,
             orientation=spec.orientation,
             target_size=spec.target_size,
             fit=spec.fit,
@@ -104,7 +110,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Overwrite existing CSV files",
+        help="Update existing CSV files with the images in the folders",
     )
     args = parser.parse_args(argv)
 
